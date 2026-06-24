@@ -1,0 +1,29 @@
+import '../models/festival.dart';
+import '../services/service_festival.dart';
+
+class ControleurFestival {
+  ControleurFestival({ServiceFestival? serviceFestival})
+      : _serviceFestival = serviceFestival ?? ServiceFestival();
+
+  final ServiceFestival _serviceFestival;
+
+  Future<Festival> ajouter(Festival festival) {
+    return _serviceFestival.ajouter(festival);
+  }
+
+  Future<Festival> modifier(Festival festival, int idUtilisateurCourant) {
+    return _serviceFestival.modifier(festival, idUtilisateurCourant);
+  }
+
+  Future<void> supprimer(int id, int idUtilisateurCourant) {
+    return _serviceFestival.supprimer(id, idUtilisateurCourant);
+  }
+
+  Future<Festival?> obtenirParId(int id) {
+    return _serviceFestival.obtenirParId(id);
+  }
+
+  Future<List<Festival>> obtenirTous() {
+    return _serviceFestival.obtenirTous();
+  }
+}
