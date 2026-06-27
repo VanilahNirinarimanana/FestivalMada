@@ -19,12 +19,12 @@ class ServiceBaseDonnees {
     return base;
   }
 
-  Future<void> initialiser() async {
+  Future<void> initialiser({String? cheminPersonnalise}) async {
     if (_baseDonnees != null) {
       return;
     }
 
-    final chemin = await _obtenirCheminBase();
+    final chemin = cheminPersonnalise ?? await _obtenirCheminBase();
 
     _baseDonnees = await openDatabase(
       chemin,
@@ -32,6 +32,7 @@ class ServiceBaseDonnees {
       onConfigure: Migrations.onConfigure,
       onCreate: Migrations.onCreate,
       onUpgrade: Migrations.onUpgrade,
+      onOpen: Migrations.onOpen,
     );
   }
 

@@ -1,5 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
+import 'donnees_reference.dart';
+
 class Migrations {
   Migrations._();
 
@@ -9,6 +11,7 @@ class Migrations {
 
   static Future<void> onCreate(Database db, int version) async {
     await _creerTablesVersion1(db);
+    await insererDonneesReferencesSiAbsentes(db);
   }
 
   static Future<void> onUpgrade(
@@ -16,8 +19,34 @@ class Migrations {
     int ancienneVersion,
     int nouvelleVersion,
   ) async {
-    for (var version = ancienneVersion + 1; version <= nouvelleVersion; version++) {
+    for (var version = ancienneVersion + 1;
+        version <= nouvelleVersion;
+        version++) {
       await _migrerVersVersion(db, version);
+    }
+  }
+
+  static Future<void> onOpen(Database db) async {
+    await insererDonneesReferencesSiAbsentes(db);
+  }
+
+  static Future<void> insererDonneesReferencesSiAbsentes(Database db) async {
+    for (final region in DonneesReference.regions) {
+      await db.rawInsert(
+        'INSERT INTO region (nom, description) '
+        'SELECT ?, ? '
+        'WHERE NOT EXISTS (SELECT 1 FROM region WHERE nom = ?)',
+        [region['nom'], region['description'], region['nom']],
+      );
+    }
+
+    for (final categorie in DonneesReference.categories) {
+      await db.rawInsert(
+        'INSERT INTO categorie (nom, description) '
+        'SELECT ?, ? '
+        'WHERE NOT EXISTS (SELECT 1 FROM categorie WHERE nom = ?)',
+        [categorie['nom'], categorie['description'], categorie['nom']],
+      );
     }
   }
 
@@ -25,6 +54,7 @@ class Migrations {
     switch (version) {
       case 1:
         await _creerTablesVersion1(db);
+        await insererDonneesReferencesSiAbsentes(db);
     }
   }
 
