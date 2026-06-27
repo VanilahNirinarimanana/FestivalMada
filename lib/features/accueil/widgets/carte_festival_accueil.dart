@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 
 import 'package:festivalmada/features/accueil/services/donnees_accueil.dart';
 import 'package:festivalmada/features/festivals/widgets/utilitaires_festival.dart';
+import 'package:festivalmada/shared/constantes/dimensions_application.dart';
 
 class CarteFestivalAccueil extends StatelessWidget {
   const CarteFestivalAccueil({
     super.key,
     required this.festivalAccueil,
     required this.onAppuyer,
-    this.largeur = 260,
+    this.largeur = DimensionsApplication.largeurCarteAccueil,
     this.afficherFavoris = false,
   });
 
@@ -34,6 +35,7 @@ class CarteFestivalAccueil extends StatelessWidget {
           onTap: onAppuyer,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
               AspectRatio(
                 aspectRatio: 16 / 10,
@@ -84,70 +86,61 @@ class CarteFestivalAccueil extends StatelessWidget {
                   ),
                 ),
               ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Flexible(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              festival.nom,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: -0.2,
-                                height: 1.2,
-                              ),
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.location_on_outlined,
-                                  size: 14,
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                                const SizedBox(width: 4),
-                                Expanded(
-                                  child: Text(
-                                    festivalAccueil.nomRegion.isNotEmpty
-                                        ? festivalAccueil.nomRegion
-                                        : festival.lieu,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
-                                      height: 1.2,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      festival.nom,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: -0.2,
+                        height: 1.2,
                       ),
-                      Text(
-                        UtilitairesFestival.formaterPeriode(
-                          festival.dateDebut,
-                          festival.dateFin,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.location_on_outlined,
+                          size: 14,
+                          color: colorScheme.onSurfaceVariant,
                         ),
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colorScheme.primary,
-                          fontWeight: FontWeight.w600,
-                          height: 1.2,
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            festivalAccueil.nomRegion.isNotEmpty
+                                ? festivalAccueil.nomRegion
+                                : festival.lieu,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                              height: 1.2,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      UtilitairesFestival.formaterPeriode(
+                        festival.dateDebut,
+                        festival.dateFin,
                       ),
-                    ],
-                  ),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                        height: 1.2,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
               ),
             ],

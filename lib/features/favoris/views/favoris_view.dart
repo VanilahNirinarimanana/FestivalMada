@@ -11,6 +11,7 @@ import 'package:festivalmada/features/festivals/controllers/controleur_categorie
 import 'package:festivalmada/features/festivals/controllers/controleur_festival.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_region.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 import 'package:festivalmada/shared/models/favori.dart';
 import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/widgets/carte_festival.dart';
@@ -127,7 +128,7 @@ class _FavorisViewState extends State<FavorisView> {
 
   Widget _construireCorps() {
     if (_chargement) {
-      return const Center(child: CircularProgressIndicator());
+      return const IndicateurChargement();
     }
 
     if (_messageErreur != null) {

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_categorie.dart';
 import 'package:festivalmada/features/profil/widgets/etat_erreur_profil.dart';
 import 'package:festivalmada/shared/models/categorie.dart';
+import 'package:festivalmada/shared/widgets/etat_vide.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class GestionCategoriesView extends StatefulWidget {
   const GestionCategoriesView({super.key});
@@ -60,13 +62,29 @@ class _GestionCategoriesViewState extends State<GestionCategoriesView> {
 
   Widget _construireCorps() {
     if (_chargement) {
-      return const Center(child: CircularProgressIndicator());
+      return const IndicateurChargement();
     }
 
     if (_messageErreur != null) {
       return EtatErreurProfil(
         message: _messageErreur!,
         onReessayer: _chargerDonnees,
+      );
+    }
+
+    if (_categories.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: _chargerDonnees,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: const [
+            EtatVide(
+              titre: 'Aucune catégorie',
+              message: 'Aucune catégorie enregistrée pour le moment.',
+              icone: Icons.category_outlined,
+            ),
+          ],
+        ),
       );
     }
 
@@ -81,9 +99,17 @@ class _GestionCategoriesViewState extends State<GestionCategoriesView> {
           return Card(
             child: ListTile(
               leading: const Icon(Icons.category_outlined),
-              title: Text(categorie.nom),
+              title: Text(
+                categorie.nom,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               subtitle: categorie.description?.trim().isNotEmpty == true
-                  ? Text(categorie.description!.trim())
+                  ? Text(
+                      categorie.description!.trim(),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    )
                   : null,
             ),
           );

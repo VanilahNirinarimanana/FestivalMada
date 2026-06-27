@@ -11,6 +11,7 @@ import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/models/programme.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class ListeProgrammesView extends StatefulWidget {
   const ListeProgrammesView({
@@ -126,7 +127,7 @@ class _ListeProgrammesViewState extends State<ListeProgrammesView> {
 
   Widget _construireCorps() {
     if (_chargement) {
-      return const Center(child: CircularProgressIndicator());
+      return const IndicateurChargement();
     }
 
     if (_messageErreur != null) {

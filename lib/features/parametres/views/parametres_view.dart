@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:festivalmada/features/parametres/services/donnees_parametres.dart';
 import 'package:festivalmada/features/parametres/services/etat_parametres.dart';
+import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class ParametresView extends StatefulWidget {
   const ParametresView({
@@ -38,12 +40,6 @@ class _ParametresViewState extends State<ParametresView> {
     }
   }
 
-  void _afficherMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
-  }
-
   Future<void> _basculerModeSombre(bool valeur) async {
     await widget.etatParametres.definirModeSombre(valeur);
   }
@@ -54,7 +50,8 @@ class _ParametresViewState extends State<ParametresView> {
       return;
     }
 
-    _afficherMessage(
+    MessagesFlottants.afficherAvertissement(
+      context,
       valeur
           ? 'Notifications activées.'
           : 'Notifications désactivées.',
@@ -102,7 +99,8 @@ class _ParametresViewState extends State<ParametresView> {
       return;
     }
 
-    _afficherMessage(
+    MessagesFlottants.afficherAvertissement(
+      context,
       'Langue définie sur ${LangueApplication.libellePour(langueChoisie)}.',
     );
   }
@@ -185,7 +183,7 @@ class _ParametresViewState extends State<ParametresView> {
       return;
     }
 
-    _afficherMessage('Préférences réinitialisées.');
+    MessagesFlottants.afficherSucces(context, 'Préférences réinitialisées.');
   }
 
   @override
@@ -198,7 +196,7 @@ class _ParametresViewState extends State<ParametresView> {
             title: const Text('Paramètres'),
           ),
           body: _chargement
-              ? const Center(child: CircularProgressIndicator())
+              ? const IndicateurChargement()
               : _construireCorps(),
         );
       },

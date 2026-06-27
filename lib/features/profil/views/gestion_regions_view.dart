@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_region.dart';
 import 'package:festivalmada/features/profil/widgets/etat_erreur_profil.dart';
 import 'package:festivalmada/shared/models/region.dart';
+import 'package:festivalmada/shared/widgets/etat_vide.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class GestionRegionsView extends StatefulWidget {
   const GestionRegionsView({super.key});
@@ -60,13 +62,29 @@ class _GestionRegionsViewState extends State<GestionRegionsView> {
 
   Widget _construireCorps() {
     if (_chargement) {
-      return const Center(child: CircularProgressIndicator());
+      return const IndicateurChargement();
     }
 
     if (_messageErreur != null) {
       return EtatErreurProfil(
         message: _messageErreur!,
         onReessayer: _chargerDonnees,
+      );
+    }
+
+    if (_regions.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: _chargerDonnees,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: const [
+            EtatVide(
+              titre: 'Aucune région',
+              message: 'Aucune région enregistrée pour le moment.',
+              icone: Icons.map_outlined,
+            ),
+          ],
+        ),
       );
     }
 
@@ -81,9 +99,17 @@ class _GestionRegionsViewState extends State<GestionRegionsView> {
           return Card(
             child: ListTile(
               leading: const Icon(Icons.map_outlined),
-              title: Text(region.nom),
+              title: Text(
+                region.nom,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               subtitle: region.description?.trim().isNotEmpty == true
-                  ? Text(region.description!.trim())
+                  ? Text(
+                      region.description!.trim(),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    )
                   : null,
             ),
           );

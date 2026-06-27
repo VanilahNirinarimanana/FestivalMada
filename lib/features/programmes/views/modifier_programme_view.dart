@@ -7,6 +7,8 @@ import 'package:festivalmada/features/programmes/widgets/etat_erreur_programme.d
 import 'package:festivalmada/features/programmes/widgets/formulaire_programme.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/programme.dart';
+import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class ModifierProgrammeView extends StatefulWidget {
   const ModifierProgrammeView({
@@ -98,9 +100,7 @@ class _ModifierProgrammeViewState extends State<ModifierProgrammeView> {
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Programme modifié avec succès.')),
-      );
+      MessagesFlottants.afficherSucces(context, 'Programme modifié avec succès.');
       context.go(
         ApplicationRoutes.detailProgramme(
           widget.idFestival,
@@ -117,9 +117,7 @@ class _ModifierProgrammeViewState extends State<ModifierProgrammeView> {
   }
 
   void _afficherMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
@@ -134,7 +132,7 @@ class _ModifierProgrammeViewState extends State<ModifierProgrammeView> {
 
   Widget _construireCorps() {
     if (_chargement) {
-      return const Center(child: CircularProgressIndicator());
+      return const IndicateurChargement();
     }
 
     if (_messageErreur != null) {

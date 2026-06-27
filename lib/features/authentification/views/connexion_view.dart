@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/authentification/widgets/carte_formulaire_auth.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
+import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class ConnexionView extends StatefulWidget {
   const ConnexionView({
@@ -62,9 +64,7 @@ class _ConnexionViewState extends State<ConnexionView> {
   }
 
   void _afficherMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
@@ -76,7 +76,12 @@ class _ConnexionViewState extends State<ConnexionView> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+            padding: EdgeInsets.fromLTRB(
+              24,
+              32,
+              24,
+              32 + MediaQuery.viewInsetsOf(context).bottom,
+            ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Column(
@@ -183,13 +188,7 @@ class _ConnexionViewState extends State<ConnexionView> {
                               ),
                             ),
                             child: _chargement
-                                ? const SizedBox(
-                                    height: 22,
-                                    width: 22,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
+                                ? const IndicateurChargement.compact()
                                 : const Text('Se connecter'),
                           ),
                         ],

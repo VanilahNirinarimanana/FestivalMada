@@ -7,6 +7,8 @@ import 'package:festivalmada/features/profil/controllers/controleur_profil.dart'
 import 'package:festivalmada/features/profil/widgets/etat_erreur_profil.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/festival.dart';
+import 'package:festivalmada/shared/widgets/etat_vide.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class TableauDeBordOrganisateurView extends StatefulWidget {
   const TableauDeBordOrganisateurView({
@@ -84,7 +86,7 @@ class _TableauDeBordOrganisateurViewState
 
   Widget _construireCorps() {
     if (_chargement) {
-      return const Center(child: CircularProgressIndicator());
+      return const IndicateurChargement();
     }
 
     if (_messageErreur != null) {
@@ -95,14 +97,13 @@ class _TableauDeBordOrganisateurViewState
     }
 
     if (_festivals.isEmpty) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(32),
-          child: Text(
-            'Vous n\'avez pas encore créé de festival.',
-            textAlign: TextAlign.center,
-          ),
-        ),
+      return EtatVide(
+        titre: 'Aucun festival créé',
+        message:
+            'Commencez par publier votre premier festival pour le partager avec la communauté.',
+        icone: Icons.add_location_alt_outlined,
+        libelleAction: 'Créer un festival',
+        onAction: () => context.push(ApplicationRoutes.ajouterFestival),
       );
     }
 
@@ -123,13 +124,18 @@ class _TableauDeBordOrganisateurViewState
               title: Text(
                 festival.nom,
                 style: const TextStyle(fontWeight: FontWeight.w600),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
               subtitle: Text(
                 UtilitairesFestival.formaterPeriode(
                   festival.dateDebut,
                   festival.dateFin,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
+              isThreeLine: true,
               trailing: Chip(
                 label: Text(
                   UtilitairesFestival.libelleStatut(festival.statut),

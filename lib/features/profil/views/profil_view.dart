@@ -9,6 +9,8 @@ import 'package:festivalmada/features/profil/widgets/etat_erreur_profil.dart';
 import 'package:festivalmada/features/profil/widgets/section_actions.dart';
 import 'package:festivalmada/features/profil/widgets/section_informations.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
+import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
 
 class ProfilView extends StatefulWidget {
@@ -91,22 +93,24 @@ class _ProfilViewState extends State<ProfilView> {
       builder: (context) {
         return AlertDialog(
           title: const Text('Supprimer le compte'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'Cette action est définitive. Saisissez votre mot de passe pour confirmer.',
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: controleurMotDePasse,
-                obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Mot de passe',
-                  prefixIcon: Icon(Icons.lock_outline),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Cette action est définitive. Saisissez votre mot de passe pour confirmer.',
                 ),
-              ),
-            ],
+                const SizedBox(height: 16),
+                TextField(
+                  controller: controleurMotDePasse,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Mot de passe',
+                    prefixIcon: Icon(Icons.lock_outline),
+                  ),
+                ),
+              ],
+            ),
           ),
           actions: [
             TextButton(
@@ -150,9 +154,7 @@ class _ProfilViewState extends State<ProfilView> {
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Compte supprimé.')),
-      );
+      MessagesFlottants.afficherSucces(context, 'Compte supprimé.');
       context.go(ApplicationRoutes.connexion);
     } on ArgumentError catch (erreur) {
       controleurMotDePasse.dispose();
@@ -161,9 +163,7 @@ class _ProfilViewState extends State<ProfilView> {
   }
 
   void _afficherMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    MessagesFlottants.afficherErreur(context, message);
   }
 
   List<ActionProfil> _construireActions(DonneesProfil donnees) {
@@ -304,7 +304,7 @@ class _ProfilViewState extends State<ProfilView> {
 
   Widget _construireCorps() {
     if (_chargement) {
-      return const Center(child: CircularProgressIndicator());
+      return const IndicateurChargement();
     }
 
     if (_messageErreur != null) {

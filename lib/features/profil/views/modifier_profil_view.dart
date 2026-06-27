@@ -5,6 +5,8 @@ import 'package:festivalmada/features/authentification/services/etat_authentific
 import 'package:festivalmada/features/profil/controllers/controleur_profil.dart';
 import 'package:festivalmada/features/profil/widgets/etat_erreur_profil.dart';
 import 'package:festivalmada/features/profil/widgets/photo_profil.dart';
+import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class ModifierProfilView extends StatefulWidget {
   const ModifierProfilView({
@@ -84,9 +86,7 @@ class _ModifierProfilViewState extends State<ModifierProfilView> {
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profil mis à jour avec succès.')),
-      );
+      MessagesFlottants.afficherSucces(context, 'Profil mis à jour avec succès.');
       context.pop();
     } on ArgumentError catch (erreur) {
       _afficherMessage(erreur.message ?? 'Modification impossible.');
@@ -98,9 +98,7 @@ class _ModifierProfilViewState extends State<ModifierProfilView> {
   }
 
   void _afficherMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
@@ -117,7 +115,7 @@ class _ModifierProfilViewState extends State<ModifierProfilView> {
               onReessayer: () => setState(() => _messageErreur = null),
             )
           : _chargement || utilisateur == null
-              ? const Center(child: CircularProgressIndicator())
+              ? const IndicateurChargement()
               : Form(
                   key: _cleFormulaire,
                   child: ListView(
@@ -195,13 +193,7 @@ class _ModifierProfilViewState extends State<ModifierProfilView> {
                           padding: const EdgeInsets.symmetric(vertical: 16),
                         ),
                         child: _enregistrement
-                            ? const SizedBox(
-                                height: 22,
-                                width: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
+                            ? const IndicateurChargement.compact()
                             : const Text('Enregistrer les modifications'),
                       ),
                     ],

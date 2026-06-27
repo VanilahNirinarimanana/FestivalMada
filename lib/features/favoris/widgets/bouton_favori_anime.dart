@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:festivalmada/features/favoris/controllers/controleur_favori.dart';
+import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class BoutonFavoriAnime extends StatefulWidget {
   const BoutonFavoriAnime({
@@ -33,6 +35,7 @@ class _BoutonFavoriAnimeState extends State<BoutonFavoriAnime>
 
   late bool _estFavori;
   bool _chargement = false;
+  bool _appuye = false;
 
   @override
   void initState() {
@@ -42,15 +45,15 @@ class _BoutonFavoriAnimeState extends State<BoutonFavoriAnime>
 
     _controleurAnimation = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 280),
+      duration: const Duration(milliseconds: 320),
     );
     _echelle = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.35), weight: 45),
-      TweenSequenceItem(tween: Tween(begin: 1.35, end: 1.0), weight: 55),
+      TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.4), weight: 40),
+      TweenSequenceItem(tween: Tween(begin: 1.4, end: 1.0), weight: 60),
     ]).animate(
       CurvedAnimation(
         parent: _controleurAnimation,
-        curve: Curves.easeOutBack,
+        curve: Curves.elasticOut,
       ),
     );
   }
@@ -102,8 +105,9 @@ class _BoutonFavoriAnimeState extends State<BoutonFavoriAnime>
       widget.onChanged?.call(_estFavori);
     } on ArgumentError catch (erreur) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(erreur.message ?? 'Action impossible.')),
+        MessagesFlottants.afficherErreur(
+          context,
+          erreur.message ?? 'Action impossible.',
         );
       }
     } finally {
@@ -121,19 +125,17 @@ class _BoutonFavoriAnimeState extends State<BoutonFavoriAnime>
 
     Widget icone;
     if (_chargement) {
-      icone = SizedBox(
-        width: 22,
-        height: 22,
-        child: CircularProgressIndicator(
-          strokeWidth: 2,
-          color: _estFavori ? couleurActive : couleurInactive,
-        ),
-      );
+      icone = IndicateurChargement.compact();
     } else {
       icone = AnimatedSwitcher(
-        duration: const Duration(milliseconds: 220),
+        duration: const Duration(milliseconds: 260),
+        switchInCurve: Curves.easeOutBack,
+        switchOutCurve: Curves.easeIn,
         transitionBuilder: (child, animation) {
-          return ScaleTransition(scale: animation, child: child);
+          return ScaleTransition(
+            scale: animation,
+            child: FadeTransition(opacity: animation, child: child),
+          );
         },
         child: Icon(
           _estFavori ? Icons.favorite_rounded : Icons.favorite_border_rounded,
@@ -145,10 +147,30 @@ class _BoutonFavoriAnimeState extends State<BoutonFavoriAnime>
 
     final bouton = ScaleTransition(
       scale: _echelle,
-      child: IconButton(
-        onPressed: _chargement ? null : _basculerFavori,
-        tooltip: _estFavori ? 'Retirer des favoris' : 'Ajouter aux favoris',
-        icon: icone,
+      child: AnimatedScale(
+        scale: _appuye ? 0.9 : 1,
+        duration: const Duration(milliseconds: 100),
+        child: Material(
+          color: Colors.transparent,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onHighlightChanged: (valeur) {
+              setState(() => _appuye = valeur);
+            },
+            onTap: _chargement ? null : _basculerFavori,
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Tooltip(
+                message: _estFavori
+                    ? 'Retirer des favoris'
+                    : 'Ajouter aux favoris',
+                child: icone,
+              ),
+            ),
+          ),
+        ),
       ),
     );
 

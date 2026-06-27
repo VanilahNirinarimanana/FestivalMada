@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/profil/controllers/controleur_profil.dart';
+import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class ChangerMotDePasseView extends StatefulWidget {
   const ChangerMotDePasseView({
@@ -63,9 +65,7 @@ class _ChangerMotDePasseViewState extends State<ChangerMotDePasseView> {
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Mot de passe modifié avec succès.')),
-      );
+      MessagesFlottants.afficherSucces(context, 'Mot de passe modifié avec succès.');
       context.pop();
     } on ArgumentError catch (erreur) {
       _afficherMessage(erreur.message ?? 'Modification impossible.');
@@ -77,9 +77,7 @@ class _ChangerMotDePasseViewState extends State<ChangerMotDePasseView> {
   }
 
   void _afficherMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
@@ -187,11 +185,7 @@ class _ChangerMotDePasseViewState extends State<ChangerMotDePasseView> {
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
               child: _enregistrement
-                  ? const SizedBox(
-                      height: 22,
-                      width: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
+                  ? const IndicateurChargement.compact()
                   : const Text('Mettre à jour le mot de passe'),
             ),
           ],

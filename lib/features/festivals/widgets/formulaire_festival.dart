@@ -4,6 +4,8 @@ import 'package:festivalmada/shared/models/categorie.dart';
 import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/models/region.dart';
 import 'package:festivalmada/features/festivals/widgets/utilitaires_festival.dart';
+import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class DonneesFormulaireFestival {
   const DonneesFormulaireFestival({
@@ -154,9 +156,7 @@ class _FormulaireFestivalState extends State<FormulaireFestival> {
   }
 
   void _afficherErreur(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
@@ -313,11 +313,7 @@ class _FormulaireFestivalState extends State<FormulaireFestival> {
               padding: const EdgeInsets.symmetric(vertical: 16),
             ),
             child: widget.chargement
-                ? const SizedBox(
-                    height: 22,
-                    width: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                ? const IndicateurChargement.compact()
                 : Text(widget.libelleBouton),
           ),
         ],

@@ -7,6 +7,7 @@ import 'package:festivalmada/features/profil/services/donnees_profil.dart';
 import 'package:festivalmada/features/profil/widgets/etat_erreur_profil.dart';
 import 'package:festivalmada/features/profil/widgets/section_actions.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class TableauDeBordAdminView extends StatefulWidget {
   const TableauDeBordAdminView({
@@ -72,7 +73,7 @@ class _TableauDeBordAdminViewState extends State<TableauDeBordAdminView> {
         title: const Text('Administration'),
       ),
       body: _chargement
-          ? const Center(child: CircularProgressIndicator())
+          ? const IndicateurChargement()
           : _messageErreur != null
               ? EtatErreurProfil(
                   message: _messageErreur!,

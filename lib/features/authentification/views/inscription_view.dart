@@ -5,6 +5,8 @@ import 'package:festivalmada/features/authentification/services/etat_authentific
 import 'package:festivalmada/features/authentification/widgets/carte_formulaire_auth.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
+import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class InscriptionView extends StatefulWidget {
   const InscriptionView({
@@ -82,9 +84,7 @@ class _InscriptionViewState extends State<InscriptionView> {
   }
 
   void _afficherMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
@@ -102,7 +102,12 @@ class _InscriptionViewState extends State<InscriptionView> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            padding: EdgeInsets.fromLTRB(
+              24,
+              16,
+              24,
+              16 + MediaQuery.viewInsetsOf(context).bottom,
+            ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Column(
@@ -309,13 +314,7 @@ class _InscriptionViewState extends State<InscriptionView> {
                               ),
                             ),
                             child: _chargement
-                                ? const SizedBox(
-                                    height: 22,
-                                    width: 22,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
+                                ? const IndicateurChargement.compact()
                                 : const Text('S\'inscrire'),
                           ),
                         ],

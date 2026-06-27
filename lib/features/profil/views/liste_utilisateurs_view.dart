@@ -4,6 +4,8 @@ import 'package:festivalmada/features/profil/controllers/controleur_profil.dart'
 import 'package:festivalmada/features/profil/widgets/etat_erreur_profil.dart';
 import 'package:festivalmada/features/profil/widgets/utilitaires_profil.dart';
 import 'package:festivalmada/shared/models/utilisateur.dart';
+import 'package:festivalmada/shared/widgets/etat_vide.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class ListeUtilisateursView extends StatefulWidget {
   const ListeUtilisateursView({super.key});
@@ -61,13 +63,29 @@ class _ListeUtilisateursViewState extends State<ListeUtilisateursView> {
 
   Widget _construireCorps() {
     if (_chargement) {
-      return const Center(child: CircularProgressIndicator());
+      return const IndicateurChargement();
     }
 
     if (_messageErreur != null) {
       return EtatErreurProfil(
         message: _messageErreur!,
         onReessayer: _chargerDonnees,
+      );
+    }
+
+    if (_utilisateurs.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: _chargerDonnees,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: const [
+            EtatVide(
+              titre: 'Aucun utilisateur',
+              message: 'Aucun compte inscrit pour le moment.',
+              icone: Icons.people_outline_rounded,
+            ),
+          ],
+        ),
       );
     }
 
@@ -89,8 +107,16 @@ class _ListeUtilisateursViewState extends State<ListeUtilisateursView> {
                   ),
                 ),
               ),
-              title: Text('${utilisateur.prenom} ${utilisateur.nom}'),
-              subtitle: Text(utilisateur.email),
+              title: Text(
+                '${utilisateur.prenom} ${utilisateur.nom}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              subtitle: Text(
+                utilisateur.email,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               trailing: Chip(
                 label: Text(
                   UtilitairesProfil.libelleRole(utilisateur.role),

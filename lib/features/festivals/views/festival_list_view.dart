@@ -15,6 +15,7 @@ import 'package:festivalmada/shared/models/categorie.dart';
 import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/models/region.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 import 'package:festivalmada/shared/widgets/carte_festival.dart';
 
 class FestivalListView extends StatefulWidget {
@@ -133,7 +134,7 @@ class _FestivalListViewState extends State<FestivalListView> {
 
   Widget _construireCorps(ThemeData theme) {
     if (_chargement) {
-      return const Center(child: CircularProgressIndicator());
+      return const IndicateurChargement();
     }
 
     if (_messageErreur != null) {

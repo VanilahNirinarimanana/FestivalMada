@@ -87,6 +87,8 @@ class SectionFestivalVedette extends StatelessWidget {
                                   fontWeight: FontWeight.bold,
                                   letterSpacing: -0.4,
                                 ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ],
                           ),

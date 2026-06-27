@@ -6,6 +6,7 @@ import 'package:festivalmada/features/programmes/controllers/controleur_programm
 import 'package:festivalmada/features/programmes/widgets/formulaire_programme.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/programme.dart';
+import 'package:festivalmada/shared/utils/messages_flottants.dart';
 
 class AjouterProgrammeView extends StatefulWidget {
   const AjouterProgrammeView({
@@ -54,9 +55,7 @@ class _AjouterProgrammeViewState extends State<AjouterProgrammeView> {
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Programme ajouté avec succès.')),
-      );
+      MessagesFlottants.afficherSucces(context, 'Programme ajouté avec succès.');
 
       if (programmeCree.id != null) {
         context.go(
@@ -78,9 +77,7 @@ class _AjouterProgrammeViewState extends State<AjouterProgrammeView> {
   }
 
   void _afficherMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override

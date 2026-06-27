@@ -12,6 +12,8 @@ import 'package:festivalmada/shared/models/categorie.dart';
 import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/models/region.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
+import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class AjouterFestivalView extends StatefulWidget {
   const AjouterFestivalView({
@@ -104,9 +106,7 @@ class _AjouterFestivalViewState extends State<AjouterFestivalView> {
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Festival créé avec succès.')),
-      );
+      MessagesFlottants.afficherSucces(context, 'Festival créé avec succès.');
 
       if (festivalCree.id != null) {
         context.go(ApplicationRoutes.detailFestival(festivalCree.id!));
@@ -123,9 +123,7 @@ class _AjouterFestivalViewState extends State<AjouterFestivalView> {
   }
 
   void _afficherMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
@@ -140,7 +138,7 @@ class _AjouterFestivalViewState extends State<AjouterFestivalView> {
 
   Widget _construireCorps() {
     if (_chargement) {
-      return const Center(child: CircularProgressIndicator());
+      return const IndicateurChargement();
     }
 
     if (_messageErreur != null) {

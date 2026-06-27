@@ -80,17 +80,21 @@ class CarteProgramme extends StatelessWidget {
                               color: colorScheme.primary,
                             ),
                             const SizedBox(width: 6),
-                            Text(
-                              UtilitairesProgramme.formaterPlageHoraire(
-                                programme.heureDebut,
-                                programme.heureFin,
-                              ),
-                              style: theme.textTheme.labelLarge?.copyWith(
-                                color: colorScheme.primary,
-                                fontWeight: FontWeight.w700,
+                            Expanded(
+                              child: Text(
+                                UtilitairesProgramme.formaterPlageHoraire(
+                                  programme.heureDebut,
+                                  programme.heureFin,
+                                ),
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: colorScheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            const Spacer(),
+                            const SizedBox(width: 8),
                             Chip(
                               label: Text(
                                 UtilitairesProgramme.formaterDuree(
@@ -118,6 +122,8 @@ class CarteProgramme extends StatelessWidget {
                             fontWeight: FontWeight.bold,
                             letterSpacing: -0.2,
                           ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
                         if (programme.description?.trim().isNotEmpty == true) ...[
                           const SizedBox(height: 8),

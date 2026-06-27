@@ -4,6 +4,9 @@ import 'package:festivalmada/features/festivals/widgets/utilitaires_festival.dar
 import 'package:festivalmada/features/profil/controllers/controleur_profil.dart';
 import 'package:festivalmada/features/profil/widgets/etat_erreur_profil.dart';
 import 'package:festivalmada/shared/models/festival.dart';
+import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/widgets/etat_vide.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class ValidationFestivalsView extends StatefulWidget {
   const ValidationFestivalsView({super.key});
@@ -58,8 +61,9 @@ class _ValidationFestivalsViewState extends State<ValidationFestivalsView> {
     try {
       await _controleurProfil.validerFestival(festival.id!);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('« ${festival.nom} » validé.')),
+        MessagesFlottants.afficherSucces(
+          context,
+          '« ${festival.nom} » validé.',
         );
         await _chargerDonnees();
       }
@@ -102,8 +106,9 @@ class _ValidationFestivalsViewState extends State<ValidationFestivalsView> {
     try {
       await _controleurProfil.refuserFestival(festival.id!);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('« ${festival.nom} » refusé.')),
+        MessagesFlottants.afficherSucces(
+          context,
+          '« ${festival.nom} » refusé.',
         );
         await _chargerDonnees();
       }
@@ -113,9 +118,7 @@ class _ValidationFestivalsViewState extends State<ValidationFestivalsView> {
   }
 
   void _afficherMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
@@ -130,7 +133,7 @@ class _ValidationFestivalsViewState extends State<ValidationFestivalsView> {
 
   Widget _construireCorps() {
     if (_chargement) {
-      return const Center(child: CircularProgressIndicator());
+      return const IndicateurChargement();
     }
 
     if (_messageErreur != null) {
@@ -141,14 +144,11 @@ class _ValidationFestivalsViewState extends State<ValidationFestivalsView> {
     }
 
     if (_festivals.isEmpty) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(32),
-          child: Text(
-            'Aucun festival en attente de validation.',
-            textAlign: TextAlign.center,
-          ),
-        ),
+      return const EtatVide(
+        titre: 'Aucune validation en attente',
+        message:
+            'Tous les festivals soumis ont déjà été traités. Revenez plus tard.',
+        icone: Icons.task_alt_outlined,
       );
     }
 
@@ -171,11 +171,15 @@ class _ValidationFestivalsViewState extends State<ValidationFestivalsView> {
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 6),
                   Text(
                     '${festival.lieu} · ${UtilitairesFestival.formaterPeriode(festival.dateDebut, festival.dateFin)}',
                     style: Theme.of(context).textTheme.bodySmall,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 14),
                   Row(

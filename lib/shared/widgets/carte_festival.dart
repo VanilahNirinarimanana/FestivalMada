@@ -40,6 +40,8 @@ class CarteFestival extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                     letterSpacing: -0.3,
                   ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 10),
                 _InfoLigne(
@@ -125,36 +127,39 @@ class _ImageFestival extends StatelessWidget {
 
     return AspectRatio(
       aspectRatio: 16 / 9,
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              colorScheme.primary,
-              colorScheme.secondary,
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+      child: Hero(
+        tag: 'festival_image_${festival.id}',
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                colorScheme.primary,
+                colorScheme.secondary,
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
           ),
-        ),
-        child: Stack(
-          children: [
-            Positioned(
-              right: -20,
-              bottom: -20,
-              child: Icon(
-                Icons.image_outlined,
-                size: 120,
-                color: Colors.white.withValues(alpha: 0.15),
+          child: Stack(
+            children: [
+              Positioned(
+                right: -20,
+                bottom: -20,
+                child: Icon(
+                  Icons.image_outlined,
+                  size: 120,
+                  color: Colors.white.withValues(alpha: 0.15),
+                ),
               ),
-            ),
-            Center(
-              child: Icon(
-                Icons.celebration_outlined,
-                size: 48,
-                color: Colors.white.withValues(alpha: 0.85),
+              Center(
+                child: Icon(
+                  Icons.celebration_outlined,
+                  size: 48,
+                  color: Colors.white.withValues(alpha: 0.85),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

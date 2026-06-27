@@ -12,6 +12,8 @@ import 'package:festivalmada/features/festivals/widgets/utilitaires_festival.dar
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
+import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class FestivalDetailView extends StatefulWidget {
   const FestivalDetailView({
@@ -154,9 +156,7 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Festival supprimé.')),
-      );
+      MessagesFlottants.afficherSucces(context, 'Festival supprimé.');
       context.go(ApplicationRoutes.festivals);
     } on ArgumentError catch (erreur) {
       _afficherMessage(erreur.message ?? 'Suppression impossible.');
@@ -168,9 +168,7 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
   }
 
   void _afficherMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
@@ -221,11 +219,7 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
                 child: FilledButton.tonalIcon(
                   onPressed: _suppression ? null : _supprimerFestival,
                   icon: _suppression
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                          ? const IndicateurChargement.compact()
                       : const Icon(Icons.delete_outline_rounded),
                   label: const Text('Supprimer le festival'),
                   style: FilledButton.styleFrom(
@@ -241,7 +235,7 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
 
   Widget _construireCorps(ThemeData theme, ColorScheme colorScheme) {
     if (_chargement) {
-      return const Center(child: CircularProgressIndicator());
+      return const IndicateurChargement();
     }
 
     if (_messageErreur != null) {
@@ -258,20 +252,23 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
       children: [
         AspectRatio(
           aspectRatio: 16 / 9,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              gradient: LinearGradient(
-                colors: [colorScheme.primary, colorScheme.secondary],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+          child: Hero(
+            tag: 'festival_image_${festival.id}',
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                gradient: LinearGradient(
+                  colors: [colorScheme.primary, colorScheme.secondary],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
               ),
-            ),
-            child: Center(
-              child: Icon(
-                Icons.celebration_rounded,
-                size: 64,
-                color: Colors.white.withValues(alpha: 0.9),
+              child: Center(
+                child: Icon(
+                  Icons.celebration_rounded,
+                  size: 64,
+                  color: Colors.white.withValues(alpha: 0.9),
+                ),
               ),
             ),
           ),
@@ -283,6 +280,8 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
             fontWeight: FontWeight.bold,
             letterSpacing: -0.4,
           ),
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 12),
         Chip(
@@ -409,6 +408,8 @@ class _LigneDetail extends StatelessWidget {
                 style: theme.textTheme.bodyLarge?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),

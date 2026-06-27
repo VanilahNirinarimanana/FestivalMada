@@ -10,6 +10,8 @@ import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/models/programme.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
+import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class DetailProgrammeView extends StatefulWidget {
   const DetailProgrammeView({
@@ -139,9 +141,7 @@ class _DetailProgrammeViewState extends State<DetailProgrammeView> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Activité supprimée.')),
-      );
+      MessagesFlottants.afficherSucces(context, 'Activité supprimée.');
       context.go(ApplicationRoutes.listeProgrammes(widget.idFestival));
     } on ArgumentError catch (erreur) {
       _afficherMessage(erreur.message ?? 'Suppression impossible.');
@@ -153,9 +153,7 @@ class _DetailProgrammeViewState extends State<DetailProgrammeView> {
   }
 
   void _afficherMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
@@ -196,11 +194,7 @@ class _DetailProgrammeViewState extends State<DetailProgrammeView> {
                 child: FilledButton.tonalIcon(
                   onPressed: _suppression ? null : _supprimerProgramme,
                   icon: _suppression
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                      ? const IndicateurChargement.compact()
                       : const Icon(Icons.delete_outline_rounded),
                   label: const Text('Supprimer l\'activité'),
                   style: FilledButton.styleFrom(
@@ -216,7 +210,7 @@ class _DetailProgrammeViewState extends State<DetailProgrammeView> {
 
   Widget _construireCorps(ThemeData theme, ColorScheme colorScheme) {
     if (_chargement) {
-      return const Center(child: CircularProgressIndicator());
+      return const IndicateurChargement();
     }
 
     if (_messageErreur != null) {

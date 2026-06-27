@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:festivalmada/shared/models/programme.dart';
 import 'package:festivalmada/features/programmes/widgets/utilitaires_programme.dart';
+import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class DonneesFormulaireProgramme {
   const DonneesFormulaireProgramme({
@@ -130,9 +132,7 @@ class _FormulaireProgrammeState extends State<FormulaireProgramme> {
   }
 
   void _afficherErreur(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
@@ -211,11 +211,7 @@ class _FormulaireProgrammeState extends State<FormulaireProgramme> {
               padding: const EdgeInsets.symmetric(vertical: 16),
             ),
             child: widget.chargement
-                ? const SizedBox(
-                    height: 22,
-                    width: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                ? const IndicateurChargement.compact()
                 : Text(widget.libelleBouton),
           ),
         ],

@@ -16,6 +16,7 @@ import 'package:festivalmada/features/accueil/widgets/section_festivals_a_venir.
 import 'package:festivalmada/features/accueil/widgets/section_festivals_populaires.dart';
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class AccueilView extends StatefulWidget {
   const AccueilView({
@@ -125,7 +126,7 @@ class _AccueilViewState extends State<AccueilView> {
 
   Widget _construireCorps() {
     if (_chargement && _donnees == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const IndicateurChargement();
     }
 
     if (_messageErreur != null) {
@@ -183,11 +184,7 @@ class _AccueilViewState extends State<AccueilView> {
                   child: Padding(
                     padding: EdgeInsets.only(top: 16),
                     child: Center(
-                      child: SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
+                      child: IndicateurChargement.compact(),
                     ),
                   ),
                 ),
@@ -233,13 +230,10 @@ class _AccueilViewState extends State<AccueilView> {
                       itemBuilder: (context, index) {
                         final festivalAccueil =
                             donnees.resultatsRecherche[index];
-                        return SizedBox(
-                          height: 248,
-                          child: CarteFestivalAccueil(
-                            festivalAccueil: festivalAccueil,
-                            largeur: double.infinity,
-                            onAppuyer: () => _ouvrirFestival(festivalAccueil),
-                          ),
+                        return CarteFestivalAccueil(
+                          festivalAccueil: festivalAccueil,
+                          largeur: double.infinity,
+                          onAppuyer: () => _ouvrirFestival(festivalAccueil),
                         );
                       },
                     ),

@@ -11,6 +11,8 @@ import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/categorie.dart';
 import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/models/region.dart';
+import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class ModifierFestivalView extends StatefulWidget {
   const ModifierFestivalView({
@@ -114,9 +116,7 @@ class _ModifierFestivalViewState extends State<ModifierFestivalView> {
         return;
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Festival modifié avec succès.')),
-      );
+      MessagesFlottants.afficherSucces(context, 'Festival modifié avec succès.');
       context.go(ApplicationRoutes.detailFestival(widget.idFestival));
     } on ArgumentError catch (erreur) {
       _afficherMessage(erreur.message ?? 'Modification impossible.');
@@ -128,9 +128,7 @@ class _ModifierFestivalViewState extends State<ModifierFestivalView> {
   }
 
   void _afficherMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
@@ -145,7 +143,7 @@ class _ModifierFestivalViewState extends State<ModifierFestivalView> {
 
   Widget _construireCorps() {
     if (_chargement) {
-      return const Center(child: CircularProgressIndicator());
+      return const IndicateurChargement();
     }
 
     if (_messageErreur != null) {
