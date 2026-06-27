@@ -7,6 +7,7 @@ void main() {
     await tester.pumpWidget(const ApplicationFestivalMada());
     await tester.pumpAndSettle();
 
-    expect(find.text('Page Accueil'), findsOneWidget);
+    expect(find.text('FestivalMada'), findsOneWidget);
+    expect(find.text('Rechercher un festival...'), findsOneWidget);
   });
 }

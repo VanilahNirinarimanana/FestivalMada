@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'config/application_routes.dart';
-import 'config/application_theme.dart';
+import 'package:festivalmada/shared/config/application_routes.dart';
+import 'package:festivalmada/shared/theme/application_theme.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const ApplicationFestivalMada());
 }
 
