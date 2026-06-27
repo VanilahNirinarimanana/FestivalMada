@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'package:festivalmada/shared/config/application_routes.dart';
+import 'package:festivalmada/shared/database/service_base_donnees.dart';
 import 'package:festivalmada/shared/theme/application_theme.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ServiceBaseDonnees.instance.initialiser();
   runApp(const ApplicationFestivalMada());
 }
 

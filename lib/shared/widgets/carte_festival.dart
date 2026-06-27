@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 
-import 'package:festivalmada/features/accueil/services/donnees_mock.dart';
+import 'package:festivalmada/shared/models/festival.dart';
 
 class CarteFestival extends StatelessWidget {
   const CarteFestival({
     super.key,
     required this.festival,
+    required this.nomRegion,
+    required this.nomCategorie,
     this.onVoir,
   });
 
-  final FestivalMock festival;
+  final Festival festival;
+  final String nomRegion;
+  final String nomCategorie;
   final VoidCallback? onVoir;
 
   @override
@@ -24,7 +28,7 @@ class CarteFestival extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _ImagePlaceholder(festival: festival),
+          _ImageFestival(festival: festival),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
             child: Column(
@@ -40,16 +44,19 @@ class CarteFestival extends StatelessWidget {
                 const SizedBox(height: 10),
                 _InfoLigne(
                   icone: Icons.location_on_outlined,
-                  texte: festival.region,
+                  texte: nomRegion.isNotEmpty ? nomRegion : festival.lieu,
                 ),
                 const SizedBox(height: 6),
                 _InfoLigne(
                   icone: Icons.calendar_today_outlined,
-                  texte: festival.periode,
+                  texte: _formaterPeriode(
+                    festival.dateDebut,
+                    festival.dateFin,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Chip(
-                  label: Text(festival.categorie),
+                  label: Text(nomCategorie),
                   visualDensity: VisualDensity.compact,
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   backgroundColor: colorScheme.secondaryContainer,
@@ -64,7 +71,7 @@ class CarteFestival extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  festival.description,
+                  festival.description ?? '',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                     height: 1.45,
@@ -96,23 +103,34 @@ class CarteFestival extends StatelessWidget {
       ),
     );
   }
+
+  static String _formaterPeriode(DateTime debut, DateTime fin) {
+    return '${debut.day.toString().padLeft(2, '0')}/'
+        '${debut.month.toString().padLeft(2, '0')}/'
+        '${debut.year} – '
+        '${fin.day.toString().padLeft(2, '0')}/'
+        '${fin.month.toString().padLeft(2, '0')}/'
+        '${fin.year}';
+  }
 }
 
-class _ImagePlaceholder extends StatelessWidget {
-  const _ImagePlaceholder({required this.festival});
+class _ImageFestival extends StatelessWidget {
+  const _ImageFestival({required this.festival});
 
-  final FestivalMock festival;
+  final Festival festival;
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return AspectRatio(
       aspectRatio: 16 / 9,
       child: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              festival.couleurDebut,
-              festival.couleurFin,
+              colorScheme.primary,
+              colorScheme.secondary,
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
