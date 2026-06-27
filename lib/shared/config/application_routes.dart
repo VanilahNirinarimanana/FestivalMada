@@ -21,6 +21,7 @@ import 'package:festivalmada/features/profil/views/liste_utilisateurs_view.dart'
 import 'package:festivalmada/features/profil/views/modifier_profil_view.dart';
 import 'package:festivalmada/features/profil/views/tableau_de_bord_admin_view.dart';
 import 'package:festivalmada/features/profil/views/tableau_de_bord_organisateur_view.dart';
+import 'package:festivalmada/features/parametres/views/ecran_parametres.dart';
 import 'package:festivalmada/features/profil/views/validation_festivals_view.dart';
 import 'package:festivalmada/shared/widgets/navigation_principale.dart';
 
@@ -36,6 +37,8 @@ class ApplicationRoutes {
   static const String profil = '/profil';
 
   static const String modifierProfil = '/profil/modifier';
+
+  static const String parametres = '/profil/parametres';
 
   static const String changerMotDePasse = '/profil/changer-mot-de-passe';
 
@@ -226,6 +229,10 @@ class ApplicationRoutes {
                       builder: (context, state) => ModifierProfilView(
                         etatAuthentification: etatAuthentification,
                       ),
+                    ),
+                    GoRoute(
+                      path: 'parametres',
+                      builder: (context, state) => const EcranParametres(),
                     ),
                     GoRoute(
                       path: 'changer-mot-de-passe',

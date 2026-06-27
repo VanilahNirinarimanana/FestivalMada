@@ -195,13 +195,8 @@ class _ProfilViewState extends State<ProfilView> {
       ActionProfil(
         icone: Icons.settings_outlined,
         titre: 'Paramètres',
-        sousTitre: 'Gérer votre compte et vos préférences',
-        onAppuyer: () async {
-          await context.push(ApplicationRoutes.modifierProfil);
-          if (mounted) {
-            await _chargerProfil();
-          }
-        },
+        sousTitre: 'Apparence, langue et notifications',
+        onAppuyer: () => context.push(ApplicationRoutes.parametres),
       ),
     ];
 
