@@ -76,6 +76,18 @@ class ServiceFestival {
     return _depotFestival.obtenirTous();
   }
 
+  Future<List<Festival>> rechercher({
+    String? terme,
+    int? idRegion,
+    int? idCategorie,
+  }) {
+    return _depotFestival.listerAvecFiltres(
+      terme: terme,
+      idRegion: idRegion,
+      idCategorie: idCategorie,
+    );
+  }
+
   void _verifierChampsObligatoires(Festival festival) {
     if (festival.nom.trim().isEmpty) {
       throw ArgumentError('Le nom du festival est obligatoire.');

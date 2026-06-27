@@ -5,7 +5,10 @@ import 'package:festivalmada/features/authentification/services/etat_authentific
 import 'package:festivalmada/features/authentification/views/connexion_view.dart';
 import 'package:festivalmada/features/authentification/views/inscription_view.dart';
 import 'package:festivalmada/features/favoris/views/ecran_favoris.dart';
+import 'package:festivalmada/features/festivals/views/ajouter_festival_view.dart';
 import 'package:festivalmada/features/festivals/views/ecran_festivals.dart';
+import 'package:festivalmada/features/festivals/views/festival_detail_view.dart';
+import 'package:festivalmada/features/festivals/views/modifier_festival_view.dart';
 import 'package:festivalmada/features/profil/views/ecran_profil.dart';
 import 'package:festivalmada/shared/widgets/navigation_principale.dart';
 
@@ -16,8 +19,13 @@ class ApplicationRoutes {
   static const String inscription = '/inscription';
   static const String accueil = '/accueil';
   static const String festivals = '/festivals';
+  static const String ajouterFestival = '/festivals/ajouter';
   static const String favoris = '/favoris';
   static const String profil = '/profil';
+
+  static String detailFestival(int id) => '/festivals/$id';
+
+  static String modifierFestival(int id) => '/festivals/$id/modifier';
 
   static GoRouter creerRouteur(EtatAuthentification etatAuthentification) {
     return GoRouter(
@@ -54,6 +62,34 @@ class ApplicationRoutes {
           builder: (context, state) => InscriptionView(
             etatAuthentification: etatAuthentification,
           ),
+        ),
+        GoRoute(
+          path: ajouterFestival,
+          builder: (context, state) => AjouterFestivalView(
+            etatAuthentification: etatAuthentification,
+          ),
+        ),
+        GoRoute(
+          path: '/festivals/:id',
+          builder: (context, state) {
+            final id = int.parse(state.pathParameters['id']!);
+            return FestivalDetailView(
+              idFestival: id,
+              etatAuthentification: etatAuthentification,
+            );
+          },
+          routes: [
+            GoRoute(
+              path: 'modifier',
+              builder: (context, state) {
+                final id = int.parse(state.pathParameters['id']!);
+                return ModifierFestivalView(
+                  idFestival: id,
+                  etatAuthentification: etatAuthentification,
+                );
+              },
+            ),
+          ],
         ),
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) {

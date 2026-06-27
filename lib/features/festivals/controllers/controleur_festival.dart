@@ -26,4 +26,16 @@ class ControleurFestival {
   Future<List<Festival>> obtenirTous() {
     return _serviceFestival.obtenirTous();
   }
+
+  Future<List<Festival>> rechercher({
+    String? terme,
+    int? idRegion,
+    int? idCategorie,
+  }) {
+    return _serviceFestival.rechercher(
+      terme: terme,
+      idRegion: idRegion,
+      idCategorie: idCategorie,
+    );
+  }
 }

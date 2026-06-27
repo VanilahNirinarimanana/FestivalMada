@@ -52,7 +52,45 @@ class DepotFestival {
   }
 
   Future<List<Festival>> obtenirTous() async {
-    final resultats = await _base.query(_nomTable);
+    final resultats = await _base.query(
+      _nomTable,
+      orderBy: 'date_debut ASC',
+    );
+    return resultats.map(Festival.fromMap).toList();
+  }
+
+  Future<List<Festival>> listerAvecFiltres({
+    String? terme,
+    int? idRegion,
+    int? idCategorie,
+  }) async {
+    final conditions = <String>[];
+    final arguments = <Object?>[];
+
+    if (terme != null && terme.trim().isNotEmpty) {
+      final motif = '%${terme.trim()}%';
+      conditions.add(
+        '(nom LIKE ? OR lieu LIKE ? OR IFNULL(description, \'\') LIKE ?)',
+      );
+      arguments.addAll([motif, motif, motif]);
+    }
+
+    if (idRegion != null) {
+      conditions.add('id_region = ?');
+      arguments.add(idRegion);
+    }
+
+    if (idCategorie != null) {
+      conditions.add('id_categorie = ?');
+      arguments.add(idCategorie);
+    }
+
+    final resultats = await _base.query(
+      _nomTable,
+      where: conditions.isEmpty ? null : conditions.join(' AND '),
+      whereArgs: arguments.isEmpty ? null : arguments,
+      orderBy: 'date_debut ASC',
+    );
     return resultats.map(Festival.fromMap).toList();
   }
 }

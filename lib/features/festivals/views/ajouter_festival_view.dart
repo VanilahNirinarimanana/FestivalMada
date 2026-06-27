@@ -1,0 +1,161 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
+import 'package:festivalmada/features/festivals/controllers/controleur_categorie.dart';
+import 'package:festivalmada/features/festivals/controllers/controleur_festival.dart';
+import 'package:festivalmada/features/festivals/controllers/controleur_region.dart';
+import 'package:festivalmada/features/festivals/widgets/etat_erreur_festival.dart';
+import 'package:festivalmada/features/festivals/widgets/formulaire_festival.dart';
+import 'package:festivalmada/shared/config/application_routes.dart';
+import 'package:festivalmada/shared/models/categorie.dart';
+import 'package:festivalmada/shared/models/festival.dart';
+import 'package:festivalmada/shared/models/region.dart';
+import 'package:festivalmada/shared/utils/enumerations.dart';
+
+class AjouterFestivalView extends StatefulWidget {
+  const AjouterFestivalView({
+    super.key,
+    required this.etatAuthentification,
+  });
+
+  final EtatAuthentification etatAuthentification;
+
+  @override
+  State<AjouterFestivalView> createState() => _AjouterFestivalViewState();
+}
+
+class _AjouterFestivalViewState extends State<AjouterFestivalView> {
+  final ControleurFestival _controleurFestival = ControleurFestival();
+  final ControleurRegion _controleurRegion = ControleurRegion();
+  final ControleurCategorie _controleurCategorie = ControleurCategorie();
+
+  bool _chargement = true;
+  bool _enregistrement = false;
+  String? _messageErreur;
+  List<Region> _regions = [];
+  List<Categorie> _categories = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _chargerReferences();
+  }
+
+  Future<void> _chargerReferences() async {
+    setState(() {
+      _chargement = true;
+      _messageErreur = null;
+    });
+
+    try {
+      final regions = await _controleurRegion.obtenirTous();
+      final categories = await _controleurCategorie.obtenirTous();
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _regions = regions;
+        _categories = categories;
+      });
+    } catch (erreur) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _messageErreur = erreur.toString();
+      });
+    } finally {
+      if (mounted) {
+        setState(() => _chargement = false);
+      }
+    }
+  }
+
+  Future<void> _creerFestival(DonneesFormulaireFestival donnees) async {
+    final utilisateur = widget.etatAuthentification.utilisateur;
+    if (utilisateur?.id == null) {
+      _afficherMessage('Utilisateur non connecté.');
+      return;
+    }
+
+    setState(() => _enregistrement = true);
+
+    try {
+      final festival = Festival(
+        nom: donnees.nom,
+        description:
+            donnees.description.isEmpty ? null : donnees.description,
+        dateDebut: donnees.dateDebut,
+        dateFin: donnees.dateFin,
+        lieu: donnees.lieu,
+        image: donnees.image,
+        statut: StatutFestival.enAttente,
+        idRegion: donnees.idRegion,
+        idCategorie: donnees.idCategorie,
+        idOrganisateur: utilisateur!.id!,
+        dateCreation: DateTime.now(),
+      );
+
+      final festivalCree = await _controleurFestival.ajouter(festival);
+      if (!mounted) {
+        return;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Festival créé avec succès.')),
+      );
+
+      if (festivalCree.id != null) {
+        context.go(ApplicationRoutes.detailFestival(festivalCree.id!));
+      } else {
+        context.go(ApplicationRoutes.festivals);
+      }
+    } on ArgumentError catch (erreur) {
+      _afficherMessage(erreur.message ?? 'Création impossible.');
+    } finally {
+      if (mounted) {
+        setState(() => _enregistrement = false);
+      }
+    }
+  }
+
+  void _afficherMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Ajouter un festival'),
+      ),
+      body: _construireCorps(),
+    );
+  }
+
+  Widget _construireCorps() {
+    if (_chargement) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_messageErreur != null) {
+      return EtatErreurFestival(
+        message: _messageErreur!,
+        onReessayer: _chargerReferences,
+      );
+    }
+
+    return FormulaireFestival(
+      regions: _regions,
+      categories: _categories,
+      chargement: _enregistrement,
+      libelleBouton: 'Créer le festival',
+      onSoumettre: _creerFestival,
+    );
+  }
+}
