@@ -26,4 +26,8 @@ class ControleurProgramme {
   Future<List<Programme>> obtenirTous() {
     return _serviceProgramme.obtenirTous();
   }
+
+  Future<List<Programme>> obtenirParFestival(int idFestival) {
+    return _serviceProgramme.obtenirParFestival(idFestival);
+  }
 }

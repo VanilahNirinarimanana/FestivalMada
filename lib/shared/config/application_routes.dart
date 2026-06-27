@@ -9,6 +9,10 @@ import 'package:festivalmada/features/festivals/views/ajouter_festival_view.dart
 import 'package:festivalmada/features/festivals/views/ecran_festivals.dart';
 import 'package:festivalmada/features/festivals/views/festival_detail_view.dart';
 import 'package:festivalmada/features/festivals/views/modifier_festival_view.dart';
+import 'package:festivalmada/features/programmes/views/ajouter_programme_view.dart';
+import 'package:festivalmada/features/programmes/views/detail_programme_view.dart';
+import 'package:festivalmada/features/programmes/views/liste_programmes_view.dart';
+import 'package:festivalmada/features/programmes/views/modifier_programme_view.dart';
 import 'package:festivalmada/features/profil/views/ecran_profil.dart';
 import 'package:festivalmada/shared/widgets/navigation_principale.dart';
 
@@ -26,6 +30,18 @@ class ApplicationRoutes {
   static String detailFestival(int id) => '/festivals/$id';
 
   static String modifierFestival(int id) => '/festivals/$id/modifier';
+
+  static String listeProgrammes(int idFestival) =>
+      '/festivals/$idFestival/programmes';
+
+  static String ajouterProgramme(int idFestival) =>
+      '/festivals/$idFestival/programmes/ajouter';
+
+  static String detailProgramme(int idFestival, int idProgramme) =>
+      '/festivals/$idFestival/programmes/$idProgramme';
+
+  static String modifierProgramme(int idFestival, int idProgramme) =>
+      '/festivals/$idFestival/programmes/$idProgramme/modifier';
 
   static GoRouter creerRouteur(EtatAuthentification etatAuthentification) {
     return GoRouter(
@@ -88,6 +104,58 @@ class ApplicationRoutes {
                   etatAuthentification: etatAuthentification,
                 );
               },
+            ),
+            GoRoute(
+              path: 'programmes',
+              builder: (context, state) {
+                final id = int.parse(state.pathParameters['id']!);
+                return ListeProgrammesView(
+                  idFestival: id,
+                  etatAuthentification: etatAuthentification,
+                );
+              },
+              routes: [
+                GoRoute(
+                  path: 'ajouter',
+                  builder: (context, state) {
+                    final id = int.parse(state.pathParameters['id']!);
+                    return AjouterProgrammeView(
+                      idFestival: id,
+                      etatAuthentification: etatAuthentification,
+                    );
+                  },
+                ),
+                GoRoute(
+                  path: ':programmeId',
+                  builder: (context, state) {
+                    final idFestival =
+                        int.parse(state.pathParameters['id']!);
+                    final idProgramme =
+                        int.parse(state.pathParameters['programmeId']!);
+                    return DetailProgrammeView(
+                      idFestival: idFestival,
+                      idProgramme: idProgramme,
+                      etatAuthentification: etatAuthentification,
+                    );
+                  },
+                  routes: [
+                    GoRoute(
+                      path: 'modifier',
+                      builder: (context, state) {
+                        final idFestival =
+                            int.parse(state.pathParameters['id']!);
+                        final idProgramme =
+                            int.parse(state.pathParameters['programmeId']!);
+                        return ModifierProgrammeView(
+                          idFestival: idFestival,
+                          idProgramme: idProgramme,
+                          etatAuthentification: etatAuthentification,
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ],
             ),
           ],
         ),

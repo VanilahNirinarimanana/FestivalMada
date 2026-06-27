@@ -52,7 +52,20 @@ class DepotProgramme {
   }
 
   Future<List<Programme>> obtenirTous() async {
-    final resultats = await _base.query(_nomTable);
+    final resultats = await _base.query(
+      _nomTable,
+      orderBy: 'heure_debut ASC',
+    );
+    return resultats.map(Programme.fromMap).toList();
+  }
+
+  Future<List<Programme>> obtenirParFestival(int idFestival) async {
+    final resultats = await _base.query(
+      _nomTable,
+      where: 'id_festival = ?',
+      whereArgs: [idFestival],
+      orderBy: 'heure_debut ASC',
+    );
     return resultats.map(Programme.fromMap).toList();
   }
 }

@@ -28,6 +28,7 @@ class ServiceProgramme {
       idFestival: programme.idFestival,
       idUtilisateurCourant: idUtilisateurCourant,
     );
+    await _verifierChevauchement(programme);
     return _depotProgramme.ajouter(programme);
   }
 
@@ -50,6 +51,7 @@ class ServiceProgramme {
       idFestival: programmeExistant.idFestival,
       idUtilisateurCourant: idUtilisateurCourant,
     );
+    await _verifierChevauchement(programme, idExclure: programme.id);
 
     return _depotProgramme.modifier(programme);
   }
@@ -74,6 +76,10 @@ class ServiceProgramme {
 
   Future<List<Programme>> obtenirTous() {
     return _depotProgramme.obtenirTous();
+  }
+
+  Future<List<Programme>> obtenirParFestival(int idFestival) {
+    return _depotProgramme.obtenirParFestival(idFestival);
   }
 
   void _verifierChampsObligatoires(Programme programme) {
@@ -127,5 +133,48 @@ class ServiceProgramme {
         'Seul l\'organisateur du festival peut gérer son programme.',
       );
     }
+  }
+
+  Future<void> _verifierChevauchement(
+    Programme programme, {
+    int? idExclure,
+  }) async {
+    final programmes =
+        await _depotProgramme.obtenirParFestival(programme.idFestival);
+
+    for (final existant in programmes) {
+      if (idExclure != null && existant.id == idExclure) {
+        continue;
+      }
+      if (_seChevauchent(
+        programme.heureDebut,
+        programme.heureFin,
+        existant.heureDebut,
+        existant.heureFin,
+      )) {
+        throw ArgumentError(
+          'Ce créneau chevauche « ${existant.titre} » '
+          '(${_formaterPlageHoraire(existant.heureDebut, existant.heureFin)}).',
+        );
+      }
+    }
+  }
+
+  bool _seChevauchent(
+    DateTime debut1,
+    DateTime fin1,
+    DateTime debut2,
+    DateTime fin2,
+  ) {
+    return debut1.isBefore(fin2) && fin1.isAfter(debut2);
+  }
+
+  String _formaterPlageHoraire(DateTime debut, DateTime fin) {
+    return '${_formaterHeure(debut)} – ${_formaterHeure(fin)}';
+  }
+
+  String _formaterHeure(DateTime date) {
+    return '${date.hour.toString().padLeft(2, '0')}:'
+        '${date.minute.toString().padLeft(2, '0')}';
   }
 }

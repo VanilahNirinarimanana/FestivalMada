@@ -304,6 +304,36 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
             height: 1.5,
           ),
         ),
+        const SizedBox(height: 28),
+        Card(
+          elevation: 1,
+          child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 8,
+            ),
+            leading: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: colorScheme.primaryContainer,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                Icons.event_note_rounded,
+                color: colorScheme.onPrimaryContainer,
+              ),
+            ),
+            title: const Text(
+              'Programme du festival',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+            subtitle: const Text('Consulter le planning des activités'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () {
+              context.push(ApplicationRoutes.listeProgrammes(festival.id!));
+            },
+          ),
+        ),
       ],
     );
   }
