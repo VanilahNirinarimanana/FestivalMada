@@ -1,16 +1,11 @@
+import 'package:festivalmada/shared/utils/formatage_dates.dart';
+
 class UtilitairesProgramme {
   UtilitairesProgramme._();
 
-  static String formaterDate(DateTime date) {
-    return '${date.day.toString().padLeft(2, '0')}/'
-        '${date.month.toString().padLeft(2, '0')}/'
-        '${date.year}';
-  }
+  static String formaterDate(DateTime date) => FormatageDates.formaterDate(date);
 
-  static String formaterHeure(DateTime date) {
-    return '${date.hour.toString().padLeft(2, '0')}:'
-        '${date.minute.toString().padLeft(2, '0')}';
-  }
+  static String formaterHeure(DateTime date) => FormatageDates.formaterHeure(date);
 
   static String formaterPlageHoraire(DateTime debut, DateTime fin) {
     return '${formaterHeure(debut)} – ${formaterHeure(fin)}';

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:festivalmada/features/accueil/services/donnees_accueil.dart';
 import 'package:festivalmada/features/festivals/widgets/utilitaires_festival.dart';
+import 'package:festivalmada/shared/widgets/ligne_info_compacte.dart';
 
 class SectionFestivalVedette extends StatelessWidget {
   const SectionFestivalVedette({
@@ -102,19 +103,21 @@ class SectionFestivalVedette extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _LigneInfo(
+                      LigneInfoCompacte(
                         icone: Icons.location_on_outlined,
                         texte: festivalAccueil.nomRegion.isNotEmpty
                             ? festivalAccueil.nomRegion
                             : festival.lieu,
+                        maxLines: 1,
                       ),
                       const SizedBox(height: 6),
-                      _LigneInfo(
+                      LigneInfoCompacte(
                         icone: Icons.calendar_today_outlined,
                         texte: UtilitairesFestival.formaterPeriode(
                           festival.dateDebut,
                           festival.dateFin,
                         ),
+                        maxLines: 1,
                       ),
                       const SizedBox(height: 10),
                       Chip(
@@ -128,38 +131,6 @@ class SectionFestivalVedette extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _LigneInfo extends StatelessWidget {
-  const _LigneInfo({
-    required this.icone,
-    required this.texte,
-  });
-
-  final IconData icone;
-  final String texte;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(
-          icone,
-          size: 16,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            texte,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
           ),
         ),
       ],

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:festivalmada/features/profil/controllers/controleur_profil.dart';
-import 'package:festivalmada/features/profil/widgets/etat_erreur_profil.dart';
+import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/features/profil/widgets/utilitaires_profil.dart';
 import 'package:festivalmada/shared/models/utilisateur.dart';
 import 'package:festivalmada/shared/widgets/etat_vide.dart';
@@ -67,7 +67,7 @@ class _ListeUtilisateursViewState extends State<ListeUtilisateursView> {
     }
 
     if (_messageErreur != null) {
-      return EtatErreurProfil(
+      return EtatErreur(
         message: _messageErreur!,
         onReessayer: _chargerDonnees,
       );

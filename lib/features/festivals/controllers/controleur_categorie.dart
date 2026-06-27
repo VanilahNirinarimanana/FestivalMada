@@ -2,8 +2,17 @@ import 'package:festivalmada/shared/models/categorie.dart';
 import 'package:festivalmada/features/festivals/services/service_categorie.dart';
 
 class ControleurCategorie {
-  ControleurCategorie({ServiceCategorie? serviceCategorie})
-      : _serviceCategorie = serviceCategorie ?? ServiceCategorie();
+  factory ControleurCategorie({ServiceCategorie? serviceCategorie}) {
+    if (serviceCategorie != null) {
+      return ControleurCategorie._(serviceCategorie);
+    }
+    return _instance;
+  }
+
+  ControleurCategorie._(this._serviceCategorie);
+
+  static final ControleurCategorie _instance =
+      ControleurCategorie._(ServiceCategorie());
 
   final ServiceCategorie _serviceCategorie;
 

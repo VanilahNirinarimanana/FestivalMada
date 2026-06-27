@@ -5,8 +5,8 @@ import 'package:festivalmada/features/authentification/services/etat_authentific
 import 'package:festivalmada/features/favoris/controllers/controleur_favori.dart';
 import 'package:festivalmada/features/favoris/services/notificateur_favoris.dart';
 import 'package:festivalmada/features/favoris/widgets/bouton_favori_anime.dart';
-import 'package:festivalmada/features/favoris/widgets/etat_erreur_favori.dart';
 import 'package:festivalmada/features/favoris/widgets/etat_vide_favori.dart';
+import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_categorie.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_festival.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_region.dart';
@@ -132,7 +132,7 @@ class _FavorisViewState extends State<FavorisView> {
     }
 
     if (_messageErreur != null) {
-      return EtatErreurFavori(
+      return EtatErreur(
         message: _messageErreur!,
         onReessayer: _chargerDonnees,
       );

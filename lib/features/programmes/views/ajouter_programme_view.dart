@@ -30,7 +30,7 @@ class _AjouterProgrammeViewState extends State<AjouterProgrammeView> {
   Future<void> _creerProgramme(DonneesFormulaireProgramme donnees) async {
     final utilisateur = widget.etatAuthentification.utilisateur;
     if (utilisateur?.id == null) {
-      _afficherMessage('Utilisateur non connecté.');
+      MessagesFlottants.afficherErreur(context, 'Utilisateur non connecté.');
       return;
     }
 
@@ -68,16 +68,15 @@ class _AjouterProgrammeViewState extends State<AjouterProgrammeView> {
         context.go(ApplicationRoutes.listeProgrammes(widget.idFestival));
       }
     } on ArgumentError catch (erreur) {
-      _afficherMessage(erreur.message ?? 'Ajout impossible.');
+      MessagesFlottants.afficherErreur(
+        context,
+        erreur.message ?? 'Ajout impossible.',
+      );
     } finally {
       if (mounted) {
         setState(() => _enregistrement = false);
       }
     }
-  }
-
-  void _afficherMessage(String message) {
-    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override

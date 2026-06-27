@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:festivalmada/features/festivals/controllers/controleur_region.dart';
-import 'package:festivalmada/features/profil/widgets/etat_erreur_profil.dart';
+import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/shared/models/region.dart';
 import 'package:festivalmada/shared/widgets/etat_vide.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
@@ -66,7 +66,7 @@ class _GestionRegionsViewState extends State<GestionRegionsView> {
     }
 
     if (_messageErreur != null) {
-      return EtatErreurProfil(
+      return EtatErreur(
         message: _messageErreur!,
         onReessayer: _chargerDonnees,
       );

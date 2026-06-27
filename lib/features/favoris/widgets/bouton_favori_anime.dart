@@ -125,7 +125,7 @@ class _BoutonFavoriAnimeState extends State<BoutonFavoriAnime>
 
     Widget icone;
     if (_chargement) {
-      icone = IndicateurChargement.compact();
+      icone = const IndicateurChargement.compact();
     } else {
       icone = AnimatedSwitcher(
         duration: const Duration(milliseconds: 260),

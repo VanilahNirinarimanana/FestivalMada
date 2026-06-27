@@ -7,9 +7,10 @@ import 'package:festivalmada/features/accueil/controllers/controleur_accueil.dar
 import 'package:festivalmada/features/accueil/services/donnees_accueil.dart';
 import 'package:festivalmada/features/accueil/widgets/carte_festival_accueil.dart';
 import 'package:festivalmada/features/accueil/widgets/en_tete_accueil.dart';
-import 'package:festivalmada/features/accueil/widgets/etat_erreur_accueil.dart';
-import 'package:festivalmada/features/accueil/widgets/etat_vide_accueil.dart';
-import 'package:festivalmada/features/accueil/widgets/recherche_widget.dart';
+import 'package:festivalmada/shared/constantes/textes_etats.dart';
+import 'package:festivalmada/shared/widgets/etat_erreur.dart';
+import 'package:festivalmada/shared/widgets/etat_vide.dart';
+import 'package:festivalmada/shared/widgets/barre_recherche.dart';
 import 'package:festivalmada/features/accueil/widgets/section_categories.dart';
 import 'package:festivalmada/features/accueil/widgets/section_festival_vedette.dart';
 import 'package:festivalmada/features/accueil/widgets/section_festivals_a_venir.dart';
@@ -130,7 +131,7 @@ class _AccueilViewState extends State<AccueilView> {
     }
 
     if (_messageErreur != null) {
-      return EtatErreurAccueil(
+      return EtatErreur(
         message: _messageErreur!,
         onReessayer: _chargerDonnees,
       );
@@ -148,13 +149,18 @@ class _AccueilViewState extends State<AccueilView> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: [
-            RechercheWidget(
+            BarreRecherche(
               controleur: _controleurRecherche,
+              indication: 'Rechercher par nom, lieu, région…',
               onChanged: _planifierRecherche,
               onSubmitted: (_) => _chargerDonnees(),
             ),
             const SizedBox(height: 48),
-            const EtatVideAccueil(),
+            const EtatVide(
+              titre: TextesEtats.accueilVideTitre,
+              message: TextesEtats.accueilVideMessage,
+              icone: Icons.celebration_outlined,
+            ),
           ],
         ),
       );
@@ -172,8 +178,9 @@ class _AccueilViewState extends State<AccueilView> {
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 sliver: SliverToBoxAdapter(
-                  child: RechercheWidget(
+                  child: BarreRecherche(
                     controleur: _controleurRecherche,
+                    indication: 'Rechercher par nom, lieu, région…',
                     onChanged: _planifierRecherche,
                     onSubmitted: (_) => _chargerDonnees(),
                   ),
@@ -213,7 +220,7 @@ class _AccueilViewState extends State<AccueilView> {
                 if (donnees.resultatsRecherche.isEmpty)
                   const SliverFillRemaining(
                     hasScrollBody: false,
-                    child: EtatVideAccueil(
+                    child: EtatVide(
                       titre: 'Aucun résultat',
                       message:
                           'Aucun festival ne correspond à votre recherche.',

@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/profil/controllers/controleur_profil.dart';
-import 'package:festivalmada/features/profil/widgets/etat_erreur_profil.dart';
+import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/features/profil/widgets/photo_profil.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
@@ -61,7 +61,7 @@ class _ModifierProfilViewState extends State<ModifierProfilView> {
 
     final idUtilisateur = widget.etatAuthentification.utilisateur?.id;
     if (idUtilisateur == null) {
-      _afficherMessage('Utilisateur non connecté.');
+      MessagesFlottants.afficherErreur(context, 'Utilisateur non connecté.');
       return;
     }
 
@@ -89,16 +89,15 @@ class _ModifierProfilViewState extends State<ModifierProfilView> {
       MessagesFlottants.afficherSucces(context, 'Profil mis à jour avec succès.');
       context.pop();
     } on ArgumentError catch (erreur) {
-      _afficherMessage(erreur.message ?? 'Modification impossible.');
+      MessagesFlottants.afficherErreur(
+        context,
+        erreur.message ?? 'Modification impossible.',
+      );
     } finally {
       if (mounted) {
         setState(() => _enregistrement = false);
       }
     }
-  }
-
-  void _afficherMessage(String message) {
-    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
@@ -110,7 +109,7 @@ class _ModifierProfilViewState extends State<ModifierProfilView> {
         title: const Text('Modifier le profil'),
       ),
       body: _messageErreur != null
-          ? EtatErreurProfil(
+          ? EtatErreur(
               message: _messageErreur!,
               onReessayer: () => setState(() => _messageErreur = null),
             )

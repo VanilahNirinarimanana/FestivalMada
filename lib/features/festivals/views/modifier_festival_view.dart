@@ -5,7 +5,7 @@ import 'package:festivalmada/features/authentification/services/etat_authentific
 import 'package:festivalmada/features/festivals/controllers/controleur_categorie.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_festival.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_region.dart';
-import 'package:festivalmada/features/festivals/widgets/etat_erreur_festival.dart';
+import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/features/festivals/widgets/formulaire_festival.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/categorie.dart';
@@ -88,7 +88,10 @@ class _ModifierFestivalViewState extends State<ModifierFestivalView> {
     final utilisateur = widget.etatAuthentification.utilisateur;
     final festival = _festival;
     if (utilisateur?.id == null || festival == null) {
-      _afficherMessage('Impossible de modifier ce festival.');
+      MessagesFlottants.afficherErreur(
+        context,
+        'Impossible de modifier ce festival.',
+      );
       return;
     }
 
@@ -119,16 +122,15 @@ class _ModifierFestivalViewState extends State<ModifierFestivalView> {
       MessagesFlottants.afficherSucces(context, 'Festival modifié avec succès.');
       context.go(ApplicationRoutes.detailFestival(widget.idFestival));
     } on ArgumentError catch (erreur) {
-      _afficherMessage(erreur.message ?? 'Modification impossible.');
+      MessagesFlottants.afficherErreur(
+        context,
+        erreur.message ?? 'Modification impossible.',
+      );
     } finally {
       if (mounted) {
         setState(() => _enregistrement = false);
       }
     }
-  }
-
-  void _afficherMessage(String message) {
-    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
@@ -147,7 +149,7 @@ class _ModifierFestivalViewState extends State<ModifierFestivalView> {
     }
 
     if (_messageErreur != null) {
-      return EtatErreurFestival(
+      return EtatErreur(
         message: _messageErreur!,
         onReessayer: _chargerDonnees,
       );

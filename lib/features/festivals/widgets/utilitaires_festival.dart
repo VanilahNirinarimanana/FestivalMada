@@ -1,3 +1,4 @@
+import 'package:festivalmada/shared/utils/formatage_dates.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
 
 class UtilitairesFestival {
@@ -14,13 +15,8 @@ class UtilitairesFestival {
     }
   }
 
-  static String formaterDate(DateTime date) {
-    return '${date.day.toString().padLeft(2, '0')}/'
-        '${date.month.toString().padLeft(2, '0')}/'
-        '${date.year}';
-  }
+  static String formaterDate(DateTime date) => FormatageDates.formaterDate(date);
 
-  static String formaterPeriode(DateTime debut, DateTime fin) {
-    return '${formaterDate(debut)} – ${formaterDate(fin)}';
-  }
+  static String formaterPeriode(DateTime debut, DateTime fin) =>
+      FormatageDates.formaterPeriode(debut, fin);
 }

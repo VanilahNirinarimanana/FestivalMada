@@ -5,7 +5,7 @@ import 'package:festivalmada/features/authentification/services/etat_authentific
 import 'package:festivalmada/features/profil/controllers/controleur_profil.dart';
 import 'package:festivalmada/features/profil/services/donnees_profil.dart';
 import 'package:festivalmada/features/profil/widgets/carte_profil.dart';
-import 'package:festivalmada/features/profil/widgets/etat_erreur_profil.dart';
+import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/features/profil/widgets/section_actions.dart';
 import 'package:festivalmada/features/profil/widgets/section_informations.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
@@ -158,12 +158,11 @@ class _ProfilViewState extends State<ProfilView> {
       context.go(ApplicationRoutes.connexion);
     } on ArgumentError catch (erreur) {
       controleurMotDePasse.dispose();
-      _afficherMessage(erreur.message ?? 'Suppression impossible.');
+      MessagesFlottants.afficherErreur(
+        context,
+        erreur.message ?? 'Suppression impossible.',
+      );
     }
-  }
-
-  void _afficherMessage(String message) {
-    MessagesFlottants.afficherErreur(context, message);
   }
 
   List<ActionProfil> _construireActions(DonneesProfil donnees) {
@@ -308,7 +307,7 @@ class _ProfilViewState extends State<ProfilView> {
     }
 
     if (_messageErreur != null) {
-      return EtatErreurProfil(
+      return EtatErreur(
         message: _messageErreur!,
         onReessayer: _chargerProfil,
       );

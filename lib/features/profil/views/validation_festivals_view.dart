@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:festivalmada/features/festivals/widgets/utilitaires_festival.dart';
 import 'package:festivalmada/features/profil/controllers/controleur_profil.dart';
-import 'package:festivalmada/features/profil/widgets/etat_erreur_profil.dart';
+import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
 import 'package:festivalmada/shared/widgets/etat_vide.dart';
@@ -68,7 +68,13 @@ class _ValidationFestivalsViewState extends State<ValidationFestivalsView> {
         await _chargerDonnees();
       }
     } on ArgumentError catch (erreur) {
-      _afficherMessage(erreur.message ?? 'Action impossible.');
+      if (!mounted) {
+        return;
+      }
+      MessagesFlottants.afficherErreur(
+        context,
+        erreur.message ?? 'Action impossible.',
+      );
     }
   }
 
@@ -113,12 +119,14 @@ class _ValidationFestivalsViewState extends State<ValidationFestivalsView> {
         await _chargerDonnees();
       }
     } on ArgumentError catch (erreur) {
-      _afficherMessage(erreur.message ?? 'Action impossible.');
+      if (!mounted) {
+        return;
+      }
+      MessagesFlottants.afficherErreur(
+        context,
+        erreur.message ?? 'Action impossible.',
+      );
     }
-  }
-
-  void _afficherMessage(String message) {
-    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
@@ -137,7 +145,7 @@ class _ValidationFestivalsViewState extends State<ValidationFestivalsView> {
     }
 
     if (_messageErreur != null) {
-      return EtatErreurProfil(
+      return EtatErreur(
         message: _messageErreur!,
         onReessayer: _chargerDonnees,
       );

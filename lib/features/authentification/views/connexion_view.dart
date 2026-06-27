@@ -55,16 +55,15 @@ class _ConnexionViewState extends State<ConnexionView> {
       }
       context.go(ApplicationRoutes.accueil);
     } on ArgumentError catch (erreur) {
-      _afficherMessage(erreur.message ?? 'Connexion impossible.');
+      MessagesFlottants.afficherErreur(
+        context,
+        erreur.message ?? 'Connexion impossible.',
+      );
     } finally {
       if (mounted) {
         setState(() => _chargement = false);
       }
     }
-  }
-
-  void _afficherMessage(String message) {
-    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
@@ -171,7 +170,8 @@ class _ConnexionViewState extends State<ConnexionView> {
                             alignment: Alignment.centerRight,
                             child: TextButton(
                               onPressed: () {
-                                _afficherMessage(
+                                MessagesFlottants.afficherErreur(
+                                  context,
                                   'Contactez l\'administrateur pour réinitialiser votre mot de passe.',
                                 );
                               },

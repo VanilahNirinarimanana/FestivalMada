@@ -2,8 +2,17 @@ import 'package:festivalmada/shared/models/region.dart';
 import 'package:festivalmada/features/festivals/services/service_region.dart';
 
 class ControleurRegion {
-  ControleurRegion({ServiceRegion? serviceRegion})
-      : _serviceRegion = serviceRegion ?? ServiceRegion();
+  factory ControleurRegion({ServiceRegion? serviceRegion}) {
+    if (serviceRegion != null) {
+      return ControleurRegion._(serviceRegion);
+    }
+    return _instance;
+  }
+
+  ControleurRegion._(this._serviceRegion);
+
+  static final ControleurRegion _instance =
+      ControleurRegion._(ServiceRegion());
 
   final ServiceRegion _serviceRegion;
 

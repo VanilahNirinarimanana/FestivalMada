@@ -75,16 +75,15 @@ class _InscriptionViewState extends State<InscriptionView> {
       }
       context.go(ApplicationRoutes.accueil);
     } on ArgumentError catch (erreur) {
-      _afficherMessage(erreur.message ?? 'Inscription impossible.');
+      MessagesFlottants.afficherErreur(
+        context,
+        erreur.message ?? 'Inscription impossible.',
+      );
     } finally {
       if (mounted) {
         setState(() => _chargement = false);
       }
     }
-  }
-
-  void _afficherMessage(String message) {
-    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override

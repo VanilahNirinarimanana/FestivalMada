@@ -4,7 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_festival.dart';
 import 'package:festivalmada/features/programmes/controllers/controleur_programme.dart';
-import 'package:festivalmada/features/programmes/widgets/etat_erreur_programme.dart';
+import 'package:festivalmada/shared/widgets/etat_erreur.dart';
+import 'package:festivalmada/shared/widgets/ligne_detail.dart';
 import 'package:festivalmada/features/programmes/widgets/utilitaires_programme.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/festival.dart';
@@ -144,16 +145,15 @@ class _DetailProgrammeViewState extends State<DetailProgrammeView> {
       MessagesFlottants.afficherSucces(context, 'Activité supprimée.');
       context.go(ApplicationRoutes.listeProgrammes(widget.idFestival));
     } on ArgumentError catch (erreur) {
-      _afficherMessage(erreur.message ?? 'Suppression impossible.');
+      MessagesFlottants.afficherErreur(
+        context,
+        erreur.message ?? 'Suppression impossible.',
+      );
     } finally {
       if (mounted) {
         setState(() => _suppression = false);
       }
     }
-  }
-
-  void _afficherMessage(String message) {
-    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
@@ -214,7 +214,7 @@ class _DetailProgrammeViewState extends State<DetailProgrammeView> {
     }
 
     if (_messageErreur != null) {
-      return EtatErreurProgramme(
+      return EtatErreur(
         message: _messageErreur!,
         onReessayer: _chargerDonnees,
       );
@@ -272,7 +272,7 @@ class _DetailProgrammeViewState extends State<DetailProgrammeView> {
                   ],
                 ),
                 const SizedBox(height: 20),
-                _LigneDetail(
+                LigneDetail(
                   icone: Icons.schedule_rounded,
                   titre: 'Horaires',
                   valeur: UtilitairesProgramme.formaterPlageComplete(
@@ -281,7 +281,7 @@ class _DetailProgrammeViewState extends State<DetailProgrammeView> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                _LigneDetail(
+                LigneDetail(
                   icone: Icons.timelapse_rounded,
                   titre: 'Durée',
                   valeur: UtilitairesProgramme.formaterDuree(
@@ -308,55 +308,6 @@ class _DetailProgrammeViewState extends State<DetailProgrammeView> {
           style: theme.textTheme.bodyLarge?.copyWith(
             color: colorScheme.onSurfaceVariant,
             height: 1.5,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _LigneDetail extends StatelessWidget {
-  const _LigneDetail({
-    required this.icone,
-    required this.titre,
-    required this.valeur,
-  });
-
-  final IconData icone;
-  final String titre;
-  final String valeur;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(
-          icone,
-          size: 20,
-          color: theme.colorScheme.primary,
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                titre,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                valeur,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
           ),
         ),
       ],

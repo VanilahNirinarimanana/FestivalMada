@@ -5,8 +5,9 @@ import 'package:festivalmada/features/authentification/services/etat_authentific
 import 'package:festivalmada/features/festivals/controllers/controleur_festival.dart';
 import 'package:festivalmada/features/programmes/controllers/controleur_programme.dart';
 import 'package:festivalmada/features/programmes/widgets/carte_programme.dart';
-import 'package:festivalmada/features/programmes/widgets/etat_erreur_programme.dart';
-import 'package:festivalmada/features/programmes/widgets/etat_vide_programme.dart';
+import 'package:festivalmada/shared/constantes/textes_etats.dart';
+import 'package:festivalmada/shared/widgets/etat_erreur.dart';
+import 'package:festivalmada/shared/widgets/etat_vide.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/models/programme.dart';
@@ -131,17 +132,19 @@ class _ListeProgrammesViewState extends State<ListeProgrammesView> {
     }
 
     if (_messageErreur != null) {
-      return EtatErreurProgramme(
+      return EtatErreur(
         message: _messageErreur!,
         onReessayer: _chargerDonnees,
       );
     }
 
     if (_programmes.isEmpty) {
-      return EtatVideProgramme(
+      return EtatVide(
+        titre: TextesEtats.programmeVideTitre,
         message: _peutModifier
             ? 'Ajoutez la première activité au programme de ce festival.'
             : 'Aucune activité n\'a encore été planifiée pour ce festival.',
+        icone: Icons.event_note_outlined,
       );
     }
 

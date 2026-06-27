@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:festivalmada/shared/models/festival.dart';
-
+import 'package:festivalmada/shared/utils/formatage_dates.dart';
+import 'package:festivalmada/shared/widgets/ligne_info_compacte.dart';
 class CarteFestival extends StatelessWidget {
   const CarteFestival({
     super.key,
@@ -44,19 +45,20 @@ class CarteFestival extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 10),
-                _InfoLigne(
+                LigneInfoCompacte(
                   icone: Icons.location_on_outlined,
                   texte: nomRegion.isNotEmpty ? nomRegion : festival.lieu,
+                  maxLines: 1,
                 ),
                 const SizedBox(height: 6),
-                _InfoLigne(
+                LigneInfoCompacte(
                   icone: Icons.calendar_today_outlined,
-                  texte: _formaterPeriode(
+                  texte: FormatageDates.formaterPeriode(
                     festival.dateDebut,
                     festival.dateFin,
                   ),
-                ),
-                const SizedBox(height: 12),
+                  maxLines: 1,
+                ),                const SizedBox(height: 12),
                 Chip(
                   label: Text(nomCategorie),
                   visualDensity: VisualDensity.compact,
@@ -104,15 +106,6 @@ class CarteFestival extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  static String _formaterPeriode(DateTime debut, DateTime fin) {
-    return '${debut.day.toString().padLeft(2, '0')}/'
-        '${debut.month.toString().padLeft(2, '0')}/'
-        '${debut.year} – '
-        '${fin.day.toString().padLeft(2, '0')}/'
-        '${fin.month.toString().padLeft(2, '0')}/'
-        '${fin.year}';
   }
 }
 
@@ -162,40 +155,6 @@ class _ImageFestival extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _InfoLigne extends StatelessWidget {
-  const _InfoLigne({
-    required this.icone,
-    required this.texte,
-  });
-
-  final IconData icone;
-  final String texte;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Row(
-      children: [
-        Icon(
-          icone,
-          size: 16,
-          color: colorScheme.onSurfaceVariant,
-        ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            texte,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-          ),
-        ),
-      ],
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:festivalmada/shared/utils/enumerations.dart';
+import 'package:festivalmada/shared/utils/formatage_dates.dart';
 
 class UtilitairesProfil {
   UtilitairesProfil._();
@@ -14,11 +15,7 @@ class UtilitairesProfil {
     }
   }
 
-  static String formaterDate(DateTime date) {
-    return '${date.day.toString().padLeft(2, '0')}/'
-        '${date.month.toString().padLeft(2, '0')}/'
-        '${date.year}';
-  }
+  static String formaterDate(DateTime date) => FormatageDates.formaterDate(date);
 
   static String initiales(String prenom, String nom) {
     final premiereInitiale =

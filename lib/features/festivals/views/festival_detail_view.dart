@@ -7,13 +7,14 @@ import 'package:festivalmada/features/favoris/widgets/bouton_favori_anime.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_categorie.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_festival.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_region.dart';
-import 'package:festivalmada/features/festivals/widgets/etat_erreur_festival.dart';
 import 'package:festivalmada/features/festivals/widgets/utilitaires_festival.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
+import 'package:festivalmada/shared/widgets/ligne_detail.dart';
 
 class FestivalDetailView extends StatefulWidget {
   const FestivalDetailView({
@@ -159,16 +160,15 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
       MessagesFlottants.afficherSucces(context, 'Festival supprimé.');
       context.go(ApplicationRoutes.festivals);
     } on ArgumentError catch (erreur) {
-      _afficherMessage(erreur.message ?? 'Suppression impossible.');
+      MessagesFlottants.afficherErreur(
+        context,
+        erreur.message ?? 'Suppression impossible.',
+      );
     } finally {
       if (mounted) {
         setState(() => _suppression = false);
       }
     }
-  }
-
-  void _afficherMessage(String message) {
-    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
@@ -239,7 +239,7 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
     }
 
     if (_messageErreur != null) {
-      return EtatErreurFestival(
+      return EtatErreur(
         message: _messageErreur!,
         onReessayer: _chargerDonnees,
       );
@@ -290,19 +290,19 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
           side: BorderSide.none,
         ),
         const SizedBox(height: 20),
-        _LigneDetail(
+        LigneDetail(
           icone: Icons.location_on_outlined,
           titre: 'Région',
           valeur: _nomRegion,
         ),
         const SizedBox(height: 12),
-        _LigneDetail(
+        LigneDetail(
           icone: Icons.place_outlined,
           titre: 'Lieu',
           valeur: festival.lieu,
         ),
         const SizedBox(height: 12),
-        _LigneDetail(
+        LigneDetail(
           icone: Icons.calendar_today_outlined,
           titre: 'Période',
           valeur: UtilitairesFestival.formaterPeriode(
@@ -311,7 +311,7 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
           ),
         ),
         const SizedBox(height: 12),
-        _LigneDetail(
+        LigneDetail(
           icone: Icons.category_outlined,
           titre: 'Catégorie',
           valeur: _nomCategorie,
@@ -361,57 +361,6 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
             onTap: () {
               context.push(ApplicationRoutes.listeProgrammes(festival.id!));
             },
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _LigneDetail extends StatelessWidget {
-  const _LigneDetail({
-    required this.icone,
-    required this.titre,
-    required this.valeur,
-  });
-
-  final IconData icone;
-  final String titre;
-  final String valeur;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(
-          icone,
-          size: 20,
-          color: theme.colorScheme.primary,
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                titre,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                valeur,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-                maxLines: 4,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
           ),
         ),
       ],

@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:festivalmada/shared/models/categorie.dart';
 import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/models/region.dart';
-import 'package:festivalmada/features/festivals/widgets/utilitaires_festival.dart';
+import 'package:festivalmada/shared/utils/formatage_dates.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/widgets/bouton_selection_date.dart';
+import 'package:festivalmada/shared/widgets/etat_reference_manquante.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class DonneesFormulaireFestival {
@@ -240,17 +242,17 @@ class _FormulaireFestivalState extends State<FormulaireFestival> {
           Row(
             children: [
               Expanded(
-                child: _BoutonDate(
+                child: BoutonSelectionDate(
                   etiquette: 'Début',
-                  date: _dateDebut,
+                  valeurPrincipale: FormatageDates.formaterDate(_dateDebut),
                   onPressed: () => _selectionnerDate(estDebut: true),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _BoutonDate(
+                child: BoutonSelectionDate(
                   etiquette: 'Fin',
-                  date: _dateFin,
+                  valeurPrincipale: FormatageDates.formaterDate(_dateFin),
                   onPressed: () => _selectionnerDate(estDebut: false),
                 ),
               ),
@@ -317,100 +319,6 @@ class _FormulaireFestivalState extends State<FormulaireFestival> {
                 : Text(widget.libelleBouton),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _BoutonDate extends StatelessWidget {
-  const _BoutonDate({
-    required this.etiquette,
-    required this.date,
-    required this.onPressed,
-  });
-
-  final String etiquette;
-  final DateTime date;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-        alignment: Alignment.centerLeft,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            etiquette,
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            UtilitairesFestival.formaterDate(date),
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class EtatReferenceManquante extends StatelessWidget {
-  const EtatReferenceManquante({
-    super.key,
-    required this.regionsVides,
-    required this.categoriesVides,
-  });
-
-  final bool regionsVides;
-  final bool categoriesVides;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final messages = <String>[];
-    if (regionsVides) {
-      messages.add('Aucune région enregistrée.');
-    }
-    if (categoriesVides) {
-      messages.add('Aucune catégorie enregistrée.');
-    }
-
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.info_outline_rounded,
-              size: 48,
-              color: theme.colorScheme.primary,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Données de référence manquantes',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              messages.join('\n'),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
       ),
     );
   }

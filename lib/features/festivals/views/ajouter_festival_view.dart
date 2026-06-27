@@ -5,7 +5,7 @@ import 'package:festivalmada/features/authentification/services/etat_authentific
 import 'package:festivalmada/features/festivals/controllers/controleur_categorie.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_festival.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_region.dart';
-import 'package:festivalmada/features/festivals/widgets/etat_erreur_festival.dart';
+import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/features/festivals/widgets/formulaire_festival.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/categorie.dart';
@@ -79,7 +79,7 @@ class _AjouterFestivalViewState extends State<AjouterFestivalView> {
   Future<void> _creerFestival(DonneesFormulaireFestival donnees) async {
     final utilisateur = widget.etatAuthentification.utilisateur;
     if (utilisateur?.id == null) {
-      _afficherMessage('Utilisateur non connecté.');
+      MessagesFlottants.afficherErreur(context, 'Utilisateur non connecté.');
       return;
     }
 
@@ -114,16 +114,15 @@ class _AjouterFestivalViewState extends State<AjouterFestivalView> {
         context.go(ApplicationRoutes.festivals);
       }
     } on ArgumentError catch (erreur) {
-      _afficherMessage(erreur.message ?? 'Création impossible.');
+      MessagesFlottants.afficherErreur(
+        context,
+        erreur.message ?? 'Création impossible.',
+      );
     } finally {
       if (mounted) {
         setState(() => _enregistrement = false);
       }
     }
-  }
-
-  void _afficherMessage(String message) {
-    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
@@ -142,7 +141,7 @@ class _AjouterFestivalViewState extends State<AjouterFestivalView> {
     }
 
     if (_messageErreur != null) {
-      return EtatErreurFestival(
+      return EtatErreur(
         message: _messageErreur!,
         onReessayer: _chargerReferences,
       );

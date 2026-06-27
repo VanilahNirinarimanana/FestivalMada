@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/programmes/controllers/controleur_programme.dart';
-import 'package:festivalmada/features/programmes/widgets/etat_erreur_programme.dart';
+import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/features/programmes/widgets/formulaire_programme.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/programme.dart';
@@ -76,7 +76,10 @@ class _ModifierProgrammeViewState extends State<ModifierProgrammeView> {
     final utilisateur = widget.etatAuthentification.utilisateur;
     final programme = _programme;
     if (utilisateur?.id == null || programme == null) {
-      _afficherMessage('Impossible de modifier ce programme.');
+      MessagesFlottants.afficherErreur(
+        context,
+        'Impossible de modifier ce programme.',
+      );
       return;
     }
 
@@ -108,16 +111,15 @@ class _ModifierProgrammeViewState extends State<ModifierProgrammeView> {
         ),
       );
     } on ArgumentError catch (erreur) {
-      _afficherMessage(erreur.message ?? 'Modification impossible.');
+      MessagesFlottants.afficherErreur(
+        context,
+        erreur.message ?? 'Modification impossible.',
+      );
     } finally {
       if (mounted) {
         setState(() => _enregistrement = false);
       }
     }
-  }
-
-  void _afficherMessage(String message) {
-    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
@@ -136,7 +138,7 @@ class _ModifierProgrammeViewState extends State<ModifierProgrammeView> {
     }
 
     if (_messageErreur != null) {
-      return EtatErreurProgramme(
+      return EtatErreur(
         message: _messageErreur!,
         onReessayer: _chargerDonnees,
       );

@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:festivalmada/features/accueil/widgets/barre_recherche_festival.dart';
+import 'package:festivalmada/shared/widgets/barre_recherche.dart';
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_categorie.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_festival.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_region.dart';
-import 'package:festivalmada/features/festivals/widgets/etat_erreur_festival.dart';
-import 'package:festivalmada/features/festivals/widgets/etat_vide_festival.dart';
+import 'package:festivalmada/shared/constantes/textes_etats.dart';
+import 'package:festivalmada/shared/widgets/etat_erreur.dart';
+import 'package:festivalmada/shared/widgets/etat_vide.dart';
 import 'package:festivalmada/features/festivals/widgets/filtre_categorie_festival.dart';
 import 'package:festivalmada/features/festivals/widgets/filtre_region_festival.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
@@ -138,7 +139,7 @@ class _FestivalListViewState extends State<FestivalListView> {
     }
 
     if (_messageErreur != null) {
-      return EtatErreurFestival(
+      return EtatErreur(
         message: _messageErreur!,
         onReessayer: _chargerDonnees,
       );
@@ -152,7 +153,8 @@ class _FestivalListViewState extends State<FestivalListView> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             sliver: SliverToBoxAdapter(
-              child: BarreRechercheFestival(
+              child: BarreRecherche(
+                indication: 'Rechercher un festival...',
                 onChanged: (valeur) {
                   setState(() => _termeRecherche = valeur.trim());
                   _appliquerFiltres();
@@ -211,17 +213,17 @@ class _FestivalListViewState extends State<FestivalListView> {
           if (_festivals.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
-              child: EtatVideFestival(
+              child: EtatVide(
                 titre: _termeRecherche.isNotEmpty ||
                         _idRegionSelectionnee != null ||
                         _idCategorieSelectionnee != null
                     ? 'Aucun festival trouvé'
-                    : 'Aucun festival disponible',
+                    : TextesEtats.festivalVideTitre,
                 message: _termeRecherche.isNotEmpty ||
                         _idRegionSelectionnee != null ||
                         _idCategorieSelectionnee != null
                     ? 'Modifiez vos critères de recherche ou de filtre.'
-                    : 'Les festivals ajoutés par les organisateurs apparaîtront ici.',
+                    : TextesEtats.festivalVideMessage,
                 icone: _termeRecherche.isNotEmpty ||
                         _idRegionSelectionnee != null ||
                         _idCategorieSelectionnee != null

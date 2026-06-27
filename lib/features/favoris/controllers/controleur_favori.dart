@@ -2,8 +2,17 @@ import 'package:festivalmada/shared/models/favori.dart';
 import 'package:festivalmada/features/favoris/services/service_favori.dart';
 
 class ControleurFavori {
-  ControleurFavori({ServiceFavori? serviceFavori})
-      : _serviceFavori = serviceFavori ?? ServiceFavori();
+  factory ControleurFavori({ServiceFavori? serviceFavori}) {
+    if (serviceFavori != null) {
+      return ControleurFavori._(serviceFavori);
+    }
+    return _instance;
+  }
+
+  ControleurFavori._(this._serviceFavori);
+
+  static final ControleurFavori _instance =
+      ControleurFavori._(ServiceFavori());
 
   final ServiceFavori _serviceFavori;
 

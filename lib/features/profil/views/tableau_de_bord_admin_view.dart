@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/profil/controllers/controleur_profil.dart';
 import 'package:festivalmada/features/profil/services/donnees_profil.dart';
-import 'package:festivalmada/features/profil/widgets/etat_erreur_profil.dart';
+import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/features/profil/widgets/section_actions.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
@@ -75,7 +75,7 @@ class _TableauDeBordAdminViewState extends State<TableauDeBordAdminView> {
       body: _chargement
           ? const IndicateurChargement()
           : _messageErreur != null
-              ? EtatErreurProfil(
+              ? EtatErreur(
                   message: _messageErreur!,
                   onReessayer: _chargerDonnees,
                 )

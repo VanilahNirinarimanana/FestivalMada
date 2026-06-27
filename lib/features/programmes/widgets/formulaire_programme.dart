@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'package:festivalmada/shared/models/programme.dart';
 import 'package:festivalmada/features/programmes/widgets/utilitaires_programme.dart';
+import 'package:festivalmada/shared/utils/formatage_dates.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/widgets/bouton_selection_date.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class DonneesFormulaireProgramme {
@@ -181,17 +183,21 @@ class _FormulaireProgrammeState extends State<FormulaireProgramme> {
           Row(
             children: [
               Expanded(
-                child: _BoutonDateHeure(
+                child: BoutonSelectionDate(
                   etiquette: 'Début',
-                  dateHeure: _heureDebut,
+                  valeurSecondaire:
+                      FormatageDates.formaterDate(_heureDebut),
+                  valeurPrincipale:
+                      FormatageDates.formaterHeure(_heureDebut),
                   onPressed: () => _selectionnerDateHeure(estDebut: true),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _BoutonDateHeure(
+                child: BoutonSelectionDate(
                   etiquette: 'Fin',
-                  dateHeure: _heureFin,
+                  valeurSecondaire: FormatageDates.formaterDate(_heureFin),
+                  valeurPrincipale: FormatageDates.formaterHeure(_heureFin),
                   onPressed: () => _selectionnerDateHeure(estDebut: false),
                 ),
               ),
@@ -213,49 +219,6 @@ class _FormulaireProgrammeState extends State<FormulaireProgramme> {
             child: widget.chargement
                 ? const IndicateurChargement.compact()
                 : Text(widget.libelleBouton),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BoutonDateHeure extends StatelessWidget {
-  const _BoutonDateHeure({
-    required this.etiquette,
-    required this.dateHeure,
-    required this.onPressed,
-  });
-
-  final String etiquette;
-  final DateTime dateHeure;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-        alignment: Alignment.centerLeft,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            etiquette,
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            UtilitairesProgramme.formaterDate(dateHeure),
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          Text(
-            UtilitairesProgramme.formaterHeure(dateHeure),
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
           ),
         ],
       ),

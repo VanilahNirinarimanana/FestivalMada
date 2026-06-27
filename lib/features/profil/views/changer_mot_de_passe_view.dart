@@ -45,7 +45,7 @@ class _ChangerMotDePasseViewState extends State<ChangerMotDePasseView> {
 
     final idUtilisateur = widget.etatAuthentification.utilisateur?.id;
     if (idUtilisateur == null) {
-      _afficherMessage('Utilisateur non connecté.');
+      MessagesFlottants.afficherErreur(context, 'Utilisateur non connecté.');
       return;
     }
 
@@ -68,16 +68,15 @@ class _ChangerMotDePasseViewState extends State<ChangerMotDePasseView> {
       MessagesFlottants.afficherSucces(context, 'Mot de passe modifié avec succès.');
       context.pop();
     } on ArgumentError catch (erreur) {
-      _afficherMessage(erreur.message ?? 'Modification impossible.');
+      MessagesFlottants.afficherErreur(
+        context,
+        erreur.message ?? 'Modification impossible.',
+      );
     } finally {
       if (mounted) {
         setState(() => _enregistrement = false);
       }
     }
-  }
-
-  void _afficherMessage(String message) {
-    MessagesFlottants.afficherErreur(context, message);
   }
 
   @override
