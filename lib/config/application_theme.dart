@@ -17,6 +17,20 @@ class ApplicationTheme {
         centerTitle: true,
         elevation: 0,
       ),
+      cardTheme: CardThemeData(
+        elevation: 0,
+        margin: const EdgeInsets.all(12),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+      ),
+      navigationBarTheme: const NavigationBarThemeData(
+        height: 72,
+        labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+      ),
+      listTileTheme: const ListTileThemeData(
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      ),
       textTheme: const TextTheme(
         headlineMedium: TextStyle(
           color: ApplicationCouleurs.texte,

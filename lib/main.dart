@@ -12,11 +12,10 @@ class ApplicationFestivalMada extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       title: 'FestivalMada',
       theme: ApplicationTheme.themeClair,
-      initialRoute: ApplicationRoutes.accueil,
-      routes: ApplicationRoutes.routes,
+      routerConfig: ApplicationRoutes.routeur,
     );
   }
 }
