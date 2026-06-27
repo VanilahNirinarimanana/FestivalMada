@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
+import 'package:festivalmada/features/favoris/controllers/controleur_favori.dart';
+import 'package:festivalmada/features/favoris/widgets/bouton_favori_anime.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_categorie.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_festival.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_region.dart';
@@ -29,9 +31,12 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
   final ControleurFestival _controleurFestival = ControleurFestival();
   final ControleurRegion _controleurRegion = ControleurRegion();
   final ControleurCategorie _controleurCategorie = ControleurCategorie();
+  final ControleurFavori _controleurFavori = ControleurFavori();
 
   bool _chargement = true;
   bool _suppression = false;
+  bool _chargementFavori = true;
+  bool _estFavori = false;
   String? _messageErreur;
   Festival? _festival;
   String _nomRegion = '';
@@ -59,6 +64,7 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
   Future<void> _chargerDonnees() async {
     setState(() {
       _chargement = true;
+      _chargementFavori = true;
       _messageErreur = null;
     });
 
@@ -72,6 +78,15 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
       final categorie =
           await _controleurCategorie.obtenirParId(festival.idCategorie);
 
+      final utilisateur = widget.etatAuthentification.utilisateur;
+      var estFavori = false;
+      if (utilisateur?.id != null) {
+        estFavori = await _controleurFavori.estFavori(
+          idUtilisateur: utilisateur!.id!,
+          idFestival: widget.idFestival,
+        );
+      }
+
       if (!mounted) {
         return;
       }
@@ -80,6 +95,8 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
         _festival = festival;
         _nomRegion = region?.nom ?? '';
         _nomCategorie = categorie?.nom ?? '';
+        _estFavori = estFavori;
+        _chargementFavori = false;
       });
     } catch (erreur) {
       if (!mounted) {
@@ -166,6 +183,19 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
       appBar: AppBar(
         title: const Text('Détail du festival'),
         actions: [
+          if (widget.etatAuthentification.utilisateur?.id != null &&
+              festival != null)
+            BoutonFavoriAnime(
+              idFestival: festival.id!,
+              idUtilisateur:
+                  widget.etatAuthentification.utilisateur!.id!,
+              estFavoriInitial: _estFavori,
+              chargementInitial: _chargementFavori,
+              afficherFond: false,
+              onChanged: (estFavori) {
+                setState(() => _estFavori = estFavori);
+              },
+            ),
           if (_peutModifier && festival != null)
             IconButton(
               onPressed: _suppression

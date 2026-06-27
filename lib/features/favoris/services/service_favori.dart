@@ -1,5 +1,6 @@
 import 'package:festivalmada/shared/models/favori.dart';
 import 'package:festivalmada/features/favoris/repositories/depot_favori.dart';
+import 'package:festivalmada/features/favoris/services/notificateur_favoris.dart';
 import 'package:festivalmada/features/festivals/repositories/depot_festival.dart';
 import 'package:festivalmada/features/authentification/repositories/depot_utilisateur.dart';
 
@@ -8,13 +9,17 @@ class ServiceFavori {
     DepotFavori? depotFavori,
     DepotUtilisateur? depotUtilisateur,
     DepotFestival? depotFestival,
+    NotificateurFavoris? notificateurFavoris,
   })  : _depotFavori = depotFavori ?? DepotFavori(),
         _depotUtilisateur = depotUtilisateur ?? DepotUtilisateur(),
-        _depotFestival = depotFestival ?? DepotFestival();
+        _depotFestival = depotFestival ?? DepotFestival(),
+        _notificateurFavoris =
+            notificateurFavoris ?? NotificateurFavoris.instance;
 
   final DepotFavori _depotFavori;
   final DepotUtilisateur _depotUtilisateur;
   final DepotFestival _depotFestival;
+  final NotificateurFavoris _notificateurFavoris;
 
   Future<Favori> ajouter(Favori favori) async {
     await _verifierReferences(favori);
@@ -24,7 +29,9 @@ class ServiceFavori {
     );
 
     final favoriAvecDate = favori.copyWith(dateAjout: DateTime.now());
-    return _depotFavori.ajouter(favoriAvecDate);
+    final favoriCree = await _depotFavori.ajouter(favoriAvecDate);
+    _notificateurFavoris.signalerChangement();
+    return favoriCree;
   }
 
   Future<Favori> modifier(Favori favori) async {
@@ -44,6 +51,48 @@ class ServiceFavori {
       throw ArgumentError('Favori introuvable.');
     }
     await _depotFavori.supprimer(id);
+    _notificateurFavoris.signalerChangement();
+  }
+
+  Future<Favori> ajouterFavori({
+    required int idUtilisateur,
+    required int idFestival,
+  }) {
+    return ajouter(
+      Favori(
+        idUtilisateur: idUtilisateur,
+        idFestival: idFestival,
+        dateAjout: DateTime.now(),
+      ),
+    );
+  }
+
+  Future<void> retirerFavori({
+    required int idUtilisateur,
+    required int idFestival,
+  }) async {
+    final favori = await _depotFavori.obtenirParUtilisateurEtFestival(
+      idUtilisateur: idUtilisateur,
+      idFestival: idFestival,
+    );
+    if (favori == null) {
+      throw ArgumentError('Favori introuvable.');
+    }
+    await supprimer(favori.id!);
+  }
+
+  Future<bool> estFavori({
+    required int idUtilisateur,
+    required int idFestival,
+  }) {
+    return _depotFavori.existe(
+      idUtilisateur: idUtilisateur,
+      idFestival: idFestival,
+    );
+  }
+
+  Future<List<Favori>> obtenirParUtilisateur(int idUtilisateur) {
+    return _depotFavori.obtenirParUtilisateur(idUtilisateur);
   }
 
   Future<Favori?> obtenirParId(int id) {
@@ -78,16 +127,23 @@ class ServiceFavori {
     required int idFestival,
     int? idExclu,
   }) async {
-    final favoris = await _depotFavori.obtenirTous();
-    final favoriExiste = favoris.any(
-      (favori) =>
-          favori.idUtilisateur == idUtilisateur &&
-          favori.idFestival == idFestival &&
-          favori.id != idExclu,
+    final favoriExiste = await _depotFavori.existe(
+      idUtilisateur: idUtilisateur,
+      idFestival: idFestival,
     );
 
-    if (favoriExiste) {
+    if (favoriExiste && idExclu == null) {
       throw ArgumentError('Ce favori existe déjà.');
+    }
+
+    if (idExclu != null) {
+      final favori = await _depotFavori.obtenirParUtilisateurEtFestival(
+        idUtilisateur: idUtilisateur,
+        idFestival: idFestival,
+      );
+      if (favori != null && favori.id != idExclu) {
+        throw ArgumentError('Ce favori existe déjà.');
+      }
     }
   }
 }

@@ -52,7 +52,58 @@ class DepotFavori {
   }
 
   Future<List<Favori>> obtenirTous() async {
-    final resultats = await _base.query(_nomTable);
+    final resultats = await _base.query(
+      _nomTable,
+      orderBy: 'date_ajout DESC',
+    );
     return resultats.map(Favori.fromMap).toList();
+  }
+
+  Future<List<Favori>> obtenirParUtilisateur(int idUtilisateur) async {
+    final resultats = await _base.query(
+      _nomTable,
+      where: 'id_utilisateur = ?',
+      whereArgs: [idUtilisateur],
+      orderBy: 'date_ajout DESC',
+    );
+    return resultats.map(Favori.fromMap).toList();
+  }
+
+  Future<Favori?> obtenirParUtilisateurEtFestival({
+    required int idUtilisateur,
+    required int idFestival,
+  }) async {
+    final resultats = await _base.query(
+      _nomTable,
+      where: 'id_utilisateur = ? AND id_festival = ?',
+      whereArgs: [idUtilisateur, idFestival],
+      limit: 1,
+    );
+    if (resultats.isEmpty) {
+      return null;
+    }
+    return Favori.fromMap(resultats.first);
+  }
+
+  Future<bool> existe({
+    required int idUtilisateur,
+    required int idFestival,
+  }) async {
+    final favori = await obtenirParUtilisateurEtFestival(
+      idUtilisateur: idUtilisateur,
+      idFestival: idFestival,
+    );
+    return favori != null;
+  }
+
+  Future<void> supprimerParUtilisateurEtFestival({
+    required int idUtilisateur,
+    required int idFestival,
+  }) async {
+    await _base.delete(
+      _nomTable,
+      where: 'id_utilisateur = ? AND id_festival = ?',
+      whereArgs: [idUtilisateur, idFestival],
+    );
   }
 }

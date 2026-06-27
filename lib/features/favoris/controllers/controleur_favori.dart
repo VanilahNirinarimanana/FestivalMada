@@ -26,4 +26,38 @@ class ControleurFavori {
   Future<List<Favori>> obtenirTous() {
     return _serviceFavori.obtenirTous();
   }
+
+  Future<List<Favori>> obtenirParUtilisateur(int idUtilisateur) {
+    return _serviceFavori.obtenirParUtilisateur(idUtilisateur);
+  }
+
+  Future<bool> estFavori({
+    required int idUtilisateur,
+    required int idFestival,
+  }) {
+    return _serviceFavori.estFavori(
+      idUtilisateur: idUtilisateur,
+      idFestival: idFestival,
+    );
+  }
+
+  Future<Favori> ajouterFavori({
+    required int idUtilisateur,
+    required int idFestival,
+  }) {
+    return _serviceFavori.ajouterFavori(
+      idUtilisateur: idUtilisateur,
+      idFestival: idFestival,
+    );
+  }
+
+  Future<void> retirerFavori({
+    required int idUtilisateur,
+    required int idFestival,
+  }) {
+    return _serviceFavori.retirerFavori(
+      idUtilisateur: idUtilisateur,
+      idFestival: idFestival,
+    );
+  }
 }
