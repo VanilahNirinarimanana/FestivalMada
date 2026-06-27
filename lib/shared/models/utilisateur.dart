@@ -9,7 +9,10 @@ class Utilisateur {
     required this.motDePasse,
     required this.role,
     required this.dateCreation,
+    this.photoProfil,
   });
+
+  static const Object _sentinelle = Object();
 
   final int? id;
   final String nom;
@@ -18,6 +21,7 @@ class Utilisateur {
   final String motDePasse;
   final RoleUtilisateur role;
   final DateTime dateCreation;
+  final String? photoProfil;
 
   Utilisateur copyWith({
     int? id,
@@ -27,6 +31,7 @@ class Utilisateur {
     String? motDePasse,
     RoleUtilisateur? role,
     DateTime? dateCreation,
+    Object? photoProfil = _sentinelle,
   }) {
     return Utilisateur(
       id: id ?? this.id,
@@ -36,6 +41,9 @@ class Utilisateur {
       motDePasse: motDePasse ?? this.motDePasse,
       role: role ?? this.role,
       dateCreation: dateCreation ?? this.dateCreation,
+      photoProfil: photoProfil == _sentinelle
+          ? this.photoProfil
+          : photoProfil as String?,
     );
   }
 
@@ -48,6 +56,7 @@ class Utilisateur {
       'mot_de_passe': motDePasse,
       'role': role.valeur,
       'date_creation': dateCreation.toIso8601String(),
+      'photo_profil': photoProfil,
     };
   }
 
@@ -60,6 +69,7 @@ class Utilisateur {
       motDePasse: map['mot_de_passe'] as String,
       role: RoleUtilisateur.depuisValeur(map['role'] as String),
       dateCreation: DateTime.parse(map['date_creation'] as String),
+      photoProfil: map['photo_profil'] as String?,
     );
   }
 
@@ -72,6 +82,7 @@ class Utilisateur {
       'motDePasse': motDePasse,
       'role': role.valeur,
       'dateCreation': dateCreation.toIso8601String(),
+      'photoProfil': photoProfil,
     };
   }
 
@@ -84,6 +95,7 @@ class Utilisateur {
       motDePasse: json['motDePasse'] as String,
       role: RoleUtilisateur.depuisValeur(json['role'] as String),
       dateCreation: DateTime.parse(json['dateCreation'] as String),
+      photoProfil: json['photoProfil'] as String?,
     );
   }
 
@@ -99,7 +111,8 @@ class Utilisateur {
         other.email == email &&
         other.motDePasse == motDePasse &&
         other.role == role &&
-        other.dateCreation == dateCreation;
+        other.dateCreation == dateCreation &&
+        other.photoProfil == photoProfil;
   }
 
   @override
@@ -112,6 +125,7 @@ class Utilisateur {
       motDePasse,
       role,
       dateCreation,
+      photoProfil,
     );
   }
 

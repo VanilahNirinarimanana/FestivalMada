@@ -181,4 +181,9 @@ class DonneesReference {
           'Festivals célébrant la diversité ethnique et culturelle de Madagascar dans un esprit d\'unité.',
     },
   ];
+
+  static const String emailAdministrateur = 'admin@festivalmada.mg';
+  static const String motDePasseAdministrateur = 'Admin@FestivalMada2026';
+  static const String nomAdministrateur = 'Mada';
+  static const String prenomAdministrateur = 'Admin';
 }

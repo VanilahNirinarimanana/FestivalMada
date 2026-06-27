@@ -2,5 +2,5 @@ class BaseDonnees {
   BaseDonnees._();
 
   static const String nomFichier = 'festival_mada.db';
-  static const int version = 1;
+  static const int version = 2;
 }

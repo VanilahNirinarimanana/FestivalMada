@@ -13,7 +13,15 @@ import 'package:festivalmada/features/programmes/views/ajouter_programme_view.da
 import 'package:festivalmada/features/programmes/views/detail_programme_view.dart';
 import 'package:festivalmada/features/programmes/views/liste_programmes_view.dart';
 import 'package:festivalmada/features/programmes/views/modifier_programme_view.dart';
+import 'package:festivalmada/features/profil/views/changer_mot_de_passe_view.dart';
 import 'package:festivalmada/features/profil/views/ecran_profil.dart';
+import 'package:festivalmada/features/profil/views/gestion_categories_view.dart';
+import 'package:festivalmada/features/profil/views/gestion_regions_view.dart';
+import 'package:festivalmada/features/profil/views/liste_utilisateurs_view.dart';
+import 'package:festivalmada/features/profil/views/modifier_profil_view.dart';
+import 'package:festivalmada/features/profil/views/tableau_de_bord_admin_view.dart';
+import 'package:festivalmada/features/profil/views/tableau_de_bord_organisateur_view.dart';
+import 'package:festivalmada/features/profil/views/validation_festivals_view.dart';
 import 'package:festivalmada/shared/widgets/navigation_principale.dart';
 
 class ApplicationRoutes {
@@ -26,6 +34,25 @@ class ApplicationRoutes {
   static const String ajouterFestival = '/festivals/ajouter';
   static const String favoris = '/favoris';
   static const String profil = '/profil';
+
+  static const String modifierProfil = '/profil/modifier';
+
+  static const String changerMotDePasse = '/profil/changer-mot-de-passe';
+
+  static const String tableauDeBordOrganisateur = '/profil/organisateur';
+
+  static const String administration = '/profil/administration';
+
+  static const String listeUtilisateurs =
+      '/profil/administration/utilisateurs';
+
+  static const String validationFestivals =
+      '/profil/administration/validation-festivals';
+
+  static const String gestionCategories =
+      '/profil/administration/categories';
+
+  static const String gestionRegions = '/profil/administration/regions';
 
   static String detailFestival(int id) => '/festivals/$id';
 
@@ -192,9 +219,56 @@ class ApplicationRoutes {
               routes: [
                 GoRoute(
                   path: profil,
-                  builder: (context, state) => EcranProfil(
-                    etatAuthentification: etatAuthentification,
-                  ),
+                  builder: (context, state) => const EcranProfil(),
+                  routes: [
+                    GoRoute(
+                      path: 'modifier',
+                      builder: (context, state) => ModifierProfilView(
+                        etatAuthentification: etatAuthentification,
+                      ),
+                    ),
+                    GoRoute(
+                      path: 'changer-mot-de-passe',
+                      builder: (context, state) => ChangerMotDePasseView(
+                        etatAuthentification: etatAuthentification,
+                      ),
+                    ),
+                    GoRoute(
+                      path: 'organisateur',
+                      builder: (context, state) =>
+                          TableauDeBordOrganisateurView(
+                        etatAuthentification: etatAuthentification,
+                      ),
+                    ),
+                    GoRoute(
+                      path: 'administration',
+                      builder: (context, state) => TableauDeBordAdminView(
+                        etatAuthentification: etatAuthentification,
+                      ),
+                      routes: [
+                        GoRoute(
+                          path: 'utilisateurs',
+                          builder: (context, state) =>
+                              const ListeUtilisateursView(),
+                        ),
+                        GoRoute(
+                          path: 'validation-festivals',
+                          builder: (context, state) =>
+                              const ValidationFestivalsView(),
+                        ),
+                        GoRoute(
+                          path: 'categories',
+                          builder: (context, state) =>
+                              const GestionCategoriesView(),
+                        ),
+                        GoRoute(
+                          path: 'regions',
+                          builder: (context, state) =>
+                              const GestionRegionsView(),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ],
             ),

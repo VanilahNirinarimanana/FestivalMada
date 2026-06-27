@@ -1,5 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
+import 'package:festivalmada/features/authentification/services/securite_mot_de_passe.dart';
+import 'package:festivalmada/shared/utils/enumerations.dart';
 import 'donnees_reference.dart';
 
 class Migrations {
@@ -12,6 +14,7 @@ class Migrations {
   static Future<void> onCreate(Database db, int version) async {
     await _creerTablesVersion1(db);
     await insererDonneesReferencesSiAbsentes(db);
+    await insererAdministrateurParDefautSiAbsent(db);
   }
 
   static Future<void> onUpgrade(
@@ -28,6 +31,7 @@ class Migrations {
 
   static Future<void> onOpen(Database db) async {
     await insererDonneesReferencesSiAbsentes(db);
+    await insererAdministrateurParDefautSiAbsent(db);
   }
 
   static Future<void> insererDonneesReferencesSiAbsentes(Database db) async {
@@ -50,12 +54,48 @@ class Migrations {
     }
   }
 
+  static Future<void> insererAdministrateurParDefautSiAbsent(Database db) async {
+    final email = DonneesReference.emailAdministrateur.toLowerCase();
+    final motDePasseHashe = SecuriteMotDePasse.hasher(
+      DonneesReference.motDePasseAdministrateur,
+    );
+
+    await db.rawInsert(
+      '''
+      INSERT INTO utilisateur (
+        nom, prenom, email, mot_de_passe, role, date_creation
+      )
+      SELECT ?, ?, ?, ?, ?, ?
+      WHERE NOT EXISTS (
+        SELECT 1 FROM utilisateur WHERE LOWER(email) = ?
+      )
+      ''',
+      [
+        DonneesReference.nomAdministrateur,
+        DonneesReference.prenomAdministrateur,
+        email,
+        motDePasseHashe,
+        RoleUtilisateur.administrateur.valeur,
+        DateTime.now().toIso8601String(),
+        email,
+      ],
+    );
+  }
+
   static Future<void> _migrerVersVersion(Database db, int version) async {
     switch (version) {
       case 1:
         await _creerTablesVersion1(db);
         await insererDonneesReferencesSiAbsentes(db);
+      case 2:
+        await _ajouterPhotoProfilUtilisateur(db);
     }
+  }
+
+  static Future<void> _ajouterPhotoProfilUtilisateur(Database db) async {
+    await db.execute(
+      'ALTER TABLE utilisateur ADD COLUMN photo_profil TEXT',
+    );
   }
 
   static Future<void> _creerTablesVersion1(Database db) async {
@@ -76,7 +116,8 @@ class Migrations {
         email TEXT UNIQUE NOT NULL,
         mot_de_passe TEXT NOT NULL,
         role TEXT NOT NULL,
-        date_creation TEXT NOT NULL
+        date_creation TEXT NOT NULL,
+        photo_profil TEXT
       )
     ''');
   }
