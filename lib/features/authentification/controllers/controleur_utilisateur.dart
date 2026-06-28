@@ -11,19 +11,22 @@ class ControleurUtilisateur {
     return _serviceUtilisateur.ajouter(utilisateur);
   }
 
-  Future<Utilisateur> modifier(Utilisateur utilisateur) {
-    return _serviceUtilisateur.modifier(utilisateur);
+  Future<Utilisateur> modifier(
+    Utilisateur utilisateur,
+    int idUtilisateurCourant,
+  ) {
+    return _serviceUtilisateur.modifier(utilisateur, idUtilisateurCourant);
   }
 
-  Future<void> supprimer(int id) {
-    return _serviceUtilisateur.supprimer(id);
+  Future<void> supprimer(int id, int idUtilisateurCourant) {
+    return _serviceUtilisateur.supprimer(id, idUtilisateurCourant);
   }
 
   Future<Utilisateur?> obtenirParId(int id) {
     return _serviceUtilisateur.obtenirParId(id);
   }
 
-  Future<List<Utilisateur>> obtenirTous() {
-    return _serviceUtilisateur.obtenirTous();
+  Future<List<Utilisateur>> obtenirTous(int idUtilisateurCourant) {
+    return _serviceUtilisateur.obtenirTous(idUtilisateurCourant);
   }
 }

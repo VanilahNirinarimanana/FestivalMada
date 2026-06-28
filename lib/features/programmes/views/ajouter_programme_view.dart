@@ -6,6 +6,7 @@ import 'package:festivalmada/features/programmes/controllers/controleur_programm
 import 'package:festivalmada/features/programmes/widgets/formulaire_programme.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/programme.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
 
 class AjouterProgrammeView extends StatefulWidget {
@@ -28,6 +29,10 @@ class _AjouterProgrammeViewState extends State<AjouterProgrammeView> {
   bool _enregistrement = false;
 
   Future<void> _creerProgramme(DonneesFormulaireProgramme donnees) async {
+    if (_enregistrement) {
+      return;
+    }
+
     final utilisateur = widget.etatAuthentification.utilisateur;
     if (utilisateur?.id == null) {
       MessagesFlottants.afficherErreur(context, 'Utilisateur non connecté.');
@@ -67,10 +72,10 @@ class _AjouterProgrammeViewState extends State<AjouterProgrammeView> {
       } else {
         context.go(ApplicationRoutes.listeProgrammes(widget.idFestival));
       }
-    } on ArgumentError catch (erreur) {
+    } on Object catch (erreur) {
       MessagesFlottants.afficherErreur(
         context,
-        erreur.message ?? 'Ajout impossible.',
+        GestionErreurs.messageUtilisateur(erreur),
       );
     } finally {
       if (mounted) {

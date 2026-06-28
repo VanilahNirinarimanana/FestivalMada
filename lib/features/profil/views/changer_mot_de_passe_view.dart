@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/profil/controllers/controleur_profil.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
@@ -39,6 +40,10 @@ class _ChangerMotDePasseViewState extends State<ChangerMotDePasseView> {
   }
 
   Future<void> _changerMotDePasse() async {
+    if (_enregistrement) {
+      return;
+    }
+
     if (!_cleFormulaire.currentState!.validate()) {
       return;
     }
@@ -54,6 +59,7 @@ class _ChangerMotDePasseViewState extends State<ChangerMotDePasseView> {
     try {
       final utilisateur = await _controleurProfil.changerMotDePasse(
         idUtilisateur: idUtilisateur,
+        idUtilisateurCourant: idUtilisateur,
         motDePasseActuel: _controleurActuel.text,
         nouveauMotDePasse: _controleurNouveau.text,
         confirmationMotDePasse: _controleurConfirmation.text,
@@ -67,10 +73,10 @@ class _ChangerMotDePasseViewState extends State<ChangerMotDePasseView> {
 
       MessagesFlottants.afficherSucces(context, 'Mot de passe modifié avec succès.');
       context.pop();
-    } on ArgumentError catch (erreur) {
+    } on Object catch (erreur) {
       MessagesFlottants.afficherErreur(
         context,
-        erreur.message ?? 'Modification impossible.',
+        GestionErreurs.messageUtilisateur(erreur),
       );
     } finally {
       if (mounted) {

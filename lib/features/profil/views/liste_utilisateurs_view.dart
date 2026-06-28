@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:festivalmada/features/profil/controllers/controleur_profil.dart';
+import 'package:festivalmada/main.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/features/profil/widgets/utilitaires_profil.dart';
 import 'package:festivalmada/shared/models/utilisateur.dart';
@@ -34,7 +36,10 @@ class _ListeUtilisateursViewState extends State<ListeUtilisateursView> {
     });
 
     try {
-      final utilisateurs = await _controleurProfil.listerUtilisateurs();
+      final utilisateurs = await _controleurProfil.listerUtilisateurs(
+        idUtilisateurCourant:
+            etatAuthentificationApplication.utilisateur!.id!,
+      );
       if (!mounted) {
         return;
       }
@@ -43,7 +48,9 @@ class _ListeUtilisateursViewState extends State<ListeUtilisateursView> {
       if (!mounted) {
         return;
       }
-      setState(() => _messageErreur = erreur.toString());
+      setState(
+        () => _messageErreur = GestionErreurs.messageUtilisateur(erreur),
+      );
     } finally {
       if (mounted) {
         setState(() => _chargement = false);
@@ -79,7 +86,7 @@ class _ListeUtilisateursViewState extends State<ListeUtilisateursView> {
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           children: const [
-            EtatVide(
+            EtatVideListe(
               titre: 'Aucun utilisateur',
               message: 'Aucun compte inscrit pour le moment.',
               icone: Icons.people_outline_rounded,

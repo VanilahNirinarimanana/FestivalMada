@@ -12,6 +12,7 @@ import 'package:festivalmada/shared/models/categorie.dart';
 import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/models/region.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
@@ -67,7 +68,7 @@ class _AjouterFestivalViewState extends State<AjouterFestivalView> {
         return;
       }
       setState(() {
-        _messageErreur = erreur.toString();
+        _messageErreur = GestionErreurs.messageUtilisateur(erreur);
       });
     } finally {
       if (mounted) {
@@ -77,11 +78,17 @@ class _AjouterFestivalViewState extends State<AjouterFestivalView> {
   }
 
   Future<void> _creerFestival(DonneesFormulaireFestival donnees) async {
+    if (_enregistrement) {
+      return;
+    }
+
     final utilisateur = widget.etatAuthentification.utilisateur;
     if (utilisateur?.id == null) {
       MessagesFlottants.afficherErreur(context, 'Utilisateur non connecté.');
       return;
     }
+
+    final idUtilisateur = utilisateur!.id!;
 
     setState(() => _enregistrement = true);
 
@@ -97,11 +104,12 @@ class _AjouterFestivalViewState extends State<AjouterFestivalView> {
         statut: StatutFestival.enAttente,
         idRegion: donnees.idRegion,
         idCategorie: donnees.idCategorie,
-        idOrganisateur: utilisateur!.id!,
+        idOrganisateur: idUtilisateur,
         dateCreation: DateTime.now(),
       );
 
-      final festivalCree = await _controleurFestival.ajouter(festival);
+      final festivalCree =
+          await _controleurFestival.ajouter(festival, idUtilisateur);
       if (!mounted) {
         return;
       }
@@ -113,10 +121,10 @@ class _AjouterFestivalViewState extends State<AjouterFestivalView> {
       } else {
         context.go(ApplicationRoutes.festivals);
       }
-    } on ArgumentError catch (erreur) {
+    } on Object catch (erreur) {
       MessagesFlottants.afficherErreur(
         context,
-        erreur.message ?? 'Création impossible.',
+        GestionErreurs.messageUtilisateur(erreur),
       );
     } finally {
       if (mounted) {

@@ -11,6 +11,7 @@ import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/categorie.dart';
 import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/models/region.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
@@ -75,7 +76,7 @@ class _ModifierFestivalViewState extends State<ModifierFestivalView> {
         return;
       }
       setState(() {
-        _messageErreur = erreur.toString();
+        _messageErreur = GestionErreurs.messageUtilisateur(erreur);
       });
     } finally {
       if (mounted) {
@@ -85,6 +86,10 @@ class _ModifierFestivalViewState extends State<ModifierFestivalView> {
   }
 
   Future<void> _modifierFestival(DonneesFormulaireFestival donnees) async {
+    if (_enregistrement) {
+      return;
+    }
+
     final utilisateur = widget.etatAuthentification.utilisateur;
     final festival = _festival;
     if (utilisateur?.id == null || festival == null) {
@@ -121,10 +126,10 @@ class _ModifierFestivalViewState extends State<ModifierFestivalView> {
 
       MessagesFlottants.afficherSucces(context, 'Festival modifié avec succès.');
       context.go(ApplicationRoutes.detailFestival(widget.idFestival));
-    } on ArgumentError catch (erreur) {
+    } on Object catch (erreur) {
       MessagesFlottants.afficherErreur(
         context,
-        erreur.message ?? 'Modification impossible.',
+        GestionErreurs.messageUtilisateur(erreur),
       );
     } finally {
       if (mounted) {

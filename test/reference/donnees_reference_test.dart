@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
+import 'package:festivalmada/features/authentification/repositories/depot_utilisateur.dart';
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_categorie.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_festival.dart';
@@ -126,15 +127,19 @@ void main() {
       expect(categories, isNotEmpty,
           reason: 'Des catégories doivent exister pour créer un festival.');
 
-      final utilisateur = await etatAuth.controleur.inscription(
+      final utilisateurInscrit = await etatAuth.controleur.inscription(
         nom: 'Rakoto',
         prenom: 'Jean',
         email: 'rakoto@festival.mg',
         motDePasse: 'MotDePasse123',
         confirmationMotDePasse: 'MotDePasse123',
-        role: RoleUtilisateur.organisateur,
+        role: RoleUtilisateur.visiteur,
       );
-      expect(utilisateur.id, isNotNull);
+      expect(utilisateurInscrit.id, isNotNull);
+
+      final organisateur = await DepotUtilisateur().modifier(
+        utilisateurInscrit.copyWith(role: RoleUtilisateur.organisateur),
+      );
 
       final festival = Festival(
         nom: 'Donia',
@@ -145,11 +150,14 @@ void main() {
         statut: StatutFestival.enAttente,
         idRegion: regions.first.id!,
         idCategorie: categories.first.id!,
-        idOrganisateur: utilisateur.id!,
+        idOrganisateur: organisateur.id!,
         dateCreation: DateTime.now(),
       );
 
-      final festivalCree = await ControleurFestival().ajouter(festival);
+      final festivalCree = await ControleurFestival().ajouter(
+        festival,
+        organisateur.id!,
+      );
 
       expect(festivalCree.id, isNotNull);
       expect(festivalCree.nom, 'Donia');

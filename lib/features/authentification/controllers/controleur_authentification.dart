@@ -60,6 +60,11 @@ class ControleurAuthentification {
     if (utilisateurId == null) {
       return null;
     }
-    return _depotAuthentification.obtenirParId(utilisateurId);
+
+    final utilisateur = await _depotAuthentification.obtenirParId(utilisateurId);
+    if (utilisateur == null) {
+      await _serviceSession.effacerSession();
+    }
+    return utilisateur;
   }
 }

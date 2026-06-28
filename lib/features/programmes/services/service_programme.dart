@@ -1,8 +1,10 @@
-import 'package:festivalmada/shared/models/programme.dart';
+import 'package:festivalmada/features/authentification/repositories/depot_utilisateur.dart';
 import 'package:festivalmada/features/festivals/repositories/depot_festival.dart';
 import 'package:festivalmada/features/programmes/repositories/depot_programme.dart';
-import 'package:festivalmada/features/authentification/repositories/depot_utilisateur.dart';
+import 'package:festivalmada/shared/models/programme.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
+import 'package:festivalmada/shared/utils/validation_champs.dart';
 
 class ServiceProgramme {
   ServiceProgramme({
@@ -20,72 +22,95 @@ class ServiceProgramme {
   Future<Programme> ajouter(
     Programme programme,
     int idUtilisateurCourant,
-  ) async {
-    _verifierChampsObligatoires(programme);
-    _verifierHoraires(programme);
-    await _verifierFestivalExistant(programme.idFestival);
-    await _verifierDroitSurFestival(
-      idFestival: programme.idFestival,
-      idUtilisateurCourant: idUtilisateurCourant,
-    );
-    await _verifierChevauchement(programme);
-    return _depotProgramme.ajouter(programme);
+  ) {
+    return GestionErreurs.executer(() async {
+      final programmeNormalise = _normaliser(programme);
+      _verifierChampsObligatoires(programmeNormalise);
+      _verifierHoraires(programmeNormalise);
+      await _verifierFestivalExistant(programmeNormalise.idFestival);
+      await _verifierDroitSurFestival(
+        idFestival: programmeNormalise.idFestival,
+        idUtilisateurCourant: idUtilisateurCourant,
+      );
+      await _verifierChevauchement(programmeNormalise);
+      return _depotProgramme.ajouter(programmeNormalise);
+    });
   }
 
   Future<Programme> modifier(
     Programme programme,
     int idUtilisateurCourant,
-  ) async {
-    _verifierIdentifiant(programme.id);
-    _verifierChampsObligatoires(programme);
-    _verifierHoraires(programme);
+  ) {
+    return GestionErreurs.executer(() async {
+      final programmeNormalise = _normaliser(programme);
+      _verifierIdentifiant(programmeNormalise.id);
+      _verifierChampsObligatoires(programmeNormalise);
+      _verifierHoraires(programmeNormalise);
 
-    final programmeExistant =
-        await _depotProgramme.obtenirParId(programme.id!);
-    if (programmeExistant == null) {
-      throw ArgumentError('Programme introuvable.');
-    }
+      final programmeExistant =
+          await _depotProgramme.obtenirParId(programmeNormalise.id!);
+      if (programmeExistant == null) {
+        throw ArgumentError('Programme introuvable.');
+      }
 
-    await _verifierFestivalExistant(programme.idFestival);
-    await _verifierDroitSurFestival(
-      idFestival: programmeExistant.idFestival,
-      idUtilisateurCourant: idUtilisateurCourant,
-    );
-    await _verifierChevauchement(programme, idExclure: programme.id);
+      await _verifierFestivalExistant(programmeNormalise.idFestival);
+      await _verifierDroitSurFestival(
+        idFestival: programmeExistant.idFestival,
+        idUtilisateurCourant: idUtilisateurCourant,
+      );
+      await _verifierChevauchement(
+        programmeNormalise,
+        idExclure: programmeNormalise.id,
+      );
 
-    return _depotProgramme.modifier(programme);
+      return _depotProgramme.modifier(programmeNormalise);
+    });
   }
 
-  Future<void> supprimer(int id, int idUtilisateurCourant) async {
-    final programme = await _depotProgramme.obtenirParId(id);
-    if (programme == null) {
-      throw ArgumentError('Programme introuvable.');
-    }
+  Future<void> supprimer(int id, int idUtilisateurCourant) {
+    return GestionErreurs.executer(() async {
+      final programme = await _depotProgramme.obtenirParId(id);
+      if (programme == null) {
+        throw ArgumentError('Programme introuvable.');
+      }
 
-    await _verifierDroitSurFestival(
-      idFestival: programme.idFestival,
-      idUtilisateurCourant: idUtilisateurCourant,
-    );
+      await _verifierDroitSurFestival(
+        idFestival: programme.idFestival,
+        idUtilisateurCourant: idUtilisateurCourant,
+      );
 
-    await _depotProgramme.supprimer(id);
+      await _depotProgramme.supprimer(id);
+    });
   }
 
   Future<Programme?> obtenirParId(int id) {
-    return _depotProgramme.obtenirParId(id);
+    return GestionErreurs.executer(() => _depotProgramme.obtenirParId(id));
   }
 
   Future<List<Programme>> obtenirTous() {
-    return _depotProgramme.obtenirTous();
+    return GestionErreurs.executer(() => _depotProgramme.obtenirTous());
   }
 
   Future<List<Programme>> obtenirParFestival(int idFestival) {
-    return _depotProgramme.obtenirParFestival(idFestival);
+    return GestionErreurs.executer(
+      () => _depotProgramme.obtenirParFestival(idFestival),
+    );
+  }
+
+  Programme _normaliser(Programme programme) {
+    return programme.copyWith(
+      titre: ValidationChamps.normaliserTexte(programme.titre),
+      description: programme.description?.trim().isEmpty == true
+          ? null
+          : programme.description?.trim(),
+    );
   }
 
   void _verifierChampsObligatoires(Programme programme) {
-    if (programme.titre.trim().isEmpty) {
-      throw ArgumentError('Le titre du programme est obligatoire.');
-    }
+    ValidationChamps.verifierTexteObligatoire(
+      programme.titre,
+      'Le titre du programme',
+    );
   }
 
   void _verifierIdentifiant(int? id) {

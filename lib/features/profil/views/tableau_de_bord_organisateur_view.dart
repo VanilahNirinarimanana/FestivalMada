@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/festivals/widgets/utilitaires_festival.dart';
 import 'package:festivalmada/features/profil/controllers/controleur_profil.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/festival.dart';
@@ -40,6 +41,12 @@ class _TableauDeBordOrganisateurViewState
   Future<void> _chargerDonnees() async {
     final idUtilisateur = widget.etatAuthentification.utilisateur?.id;
     if (idUtilisateur == null) {
+      if (mounted) {
+        setState(() {
+          _chargement = false;
+          _messageErreur = 'Session expirée. Reconnectez-vous.';
+        });
+      }
       return;
     }
 
@@ -49,8 +56,10 @@ class _TableauDeBordOrganisateurViewState
     });
 
     try {
-      final festivals =
-          await _controleurProfil.listerFestivalsOrganisateur(idUtilisateur);
+      final festivals = await _controleurProfil.listerFestivalsOrganisateur(
+        idOrganisateur: idUtilisateur,
+        idUtilisateurCourant: idUtilisateur,
+      );
 
       if (!mounted) {
         return;
@@ -61,7 +70,9 @@ class _TableauDeBordOrganisateurViewState
       if (!mounted) {
         return;
       }
-      setState(() => _messageErreur = erreur.toString());
+      setState(
+        () => _messageErreur = GestionErreurs.messageUtilisateur(erreur),
+      );
     } finally {
       if (mounted) {
         setState(() => _chargement = false);
@@ -98,6 +109,7 @@ class _TableauDeBordOrganisateurViewState
 
     if (_festivals.isEmpty) {
       return EtatVide(
+        centrer: true,
         titre: 'Aucun festival créé',
         message:
             'Commencez par publier votre premier festival pour le partager avec la communauté.',

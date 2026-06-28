@@ -3,6 +3,7 @@ import 'package:festivalmada/features/accueil/services/donnees_accueil.dart';
 import 'package:festivalmada/features/festivals/repositories/depot_categorie.dart';
 import 'package:festivalmada/features/festivals/repositories/depot_region.dart';
 import 'package:festivalmada/shared/models/festival.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 
 class ServiceAccueil {
   ServiceAccueil({
@@ -23,7 +24,8 @@ class ServiceAccueil {
   Future<DonneesAccueil> chargerAccueil({
     String? terme,
     int? idCategorie,
-  }) async {
+  }) {
+    return GestionErreurs.executer(() async {
     final categories = await _depotCategorie.obtenirTous();
     final regions = await _depotRegion.obtenirTous();
     final nomsRegions = {
@@ -100,6 +102,7 @@ class ServiceAccueil {
       resultatsRecherche: const [],
       aucunFestival: aucunFestival,
     );
+    });
   }
 
   List<FestivalAccueil> _enrichirFestivals(

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:festivalmada/features/festivals/widgets/utilitaires_festival.dart';
 import 'package:festivalmada/features/profil/controllers/controleur_profil.dart';
+import 'package:festivalmada/main.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
@@ -36,7 +38,10 @@ class _ValidationFestivalsViewState extends State<ValidationFestivalsView> {
     });
 
     try {
-      final festivals = await _controleurProfil.listerFestivalsEnAttente();
+      final festivals = await _controleurProfil.listerFestivalsEnAttente(
+        idUtilisateurCourant:
+            etatAuthentificationApplication.utilisateur!.id!,
+      );
       if (!mounted) {
         return;
       }
@@ -45,7 +50,9 @@ class _ValidationFestivalsViewState extends State<ValidationFestivalsView> {
       if (!mounted) {
         return;
       }
-      setState(() => _messageErreur = erreur.toString());
+      setState(
+        () => _messageErreur = GestionErreurs.messageUtilisateur(erreur),
+      );
     } finally {
       if (mounted) {
         setState(() => _chargement = false);
@@ -59,7 +66,11 @@ class _ValidationFestivalsViewState extends State<ValidationFestivalsView> {
     }
 
     try {
-      await _controleurProfil.validerFestival(festival.id!);
+      await _controleurProfil.validerFestival(
+        idFestival: festival.id!,
+        idUtilisateurCourant:
+            etatAuthentificationApplication.utilisateur!.id!,
+      );
       if (mounted) {
         MessagesFlottants.afficherSucces(
           context,
@@ -67,13 +78,13 @@ class _ValidationFestivalsViewState extends State<ValidationFestivalsView> {
         );
         await _chargerDonnees();
       }
-    } on ArgumentError catch (erreur) {
+    } on Object catch (erreur) {
       if (!mounted) {
         return;
       }
       MessagesFlottants.afficherErreur(
         context,
-        erreur.message ?? 'Action impossible.',
+        GestionErreurs.messageUtilisateur(erreur),
       );
     }
   }
@@ -110,7 +121,11 @@ class _ValidationFestivalsViewState extends State<ValidationFestivalsView> {
     }
 
     try {
-      await _controleurProfil.refuserFestival(festival.id!);
+      await _controleurProfil.refuserFestival(
+        idFestival: festival.id!,
+        idUtilisateurCourant:
+            etatAuthentificationApplication.utilisateur!.id!,
+      );
       if (mounted) {
         MessagesFlottants.afficherSucces(
           context,
@@ -118,13 +133,13 @@ class _ValidationFestivalsViewState extends State<ValidationFestivalsView> {
         );
         await _chargerDonnees();
       }
-    } on ArgumentError catch (erreur) {
+    } on Object catch (erreur) {
       if (!mounted) {
         return;
       }
       MessagesFlottants.afficherErreur(
         context,
-        erreur.message ?? 'Action impossible.',
+        GestionErreurs.messageUtilisateur(erreur),
       );
     }
   }
@@ -153,6 +168,7 @@ class _ValidationFestivalsViewState extends State<ValidationFestivalsView> {
 
     if (_festivals.isEmpty) {
       return const EtatVide(
+        centrer: true,
         titre: 'Aucune validation en attente',
         message:
             'Tous les festivals soumis ont déjà été traités. Revenez plus tard.',

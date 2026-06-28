@@ -9,6 +9,7 @@ import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/features/profil/widgets/section_actions.dart';
 import 'package:festivalmada/features/profil/widgets/section_informations.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
@@ -56,7 +57,10 @@ class _ProfilViewState extends State<ProfilView> {
     });
 
     try {
-      final donnees = await _controleurProfil.obtenirProfil(idUtilisateur);
+      final donnees = await _controleurProfil.obtenirProfil(
+        idUtilisateur: idUtilisateur,
+        idUtilisateurCourant: idUtilisateur,
+      );
 
       if (!mounted) {
         return;
@@ -69,7 +73,7 @@ class _ProfilViewState extends State<ProfilView> {
         return;
       }
       setState(() {
-        _messageErreur = erreur.toString();
+        _messageErreur = GestionErreurs.messageUtilisateur(erreur);
       });
     } finally {
       if (mounted) {
@@ -143,6 +147,7 @@ class _ProfilViewState extends State<ProfilView> {
     try {
       await _controleurProfil.supprimerCompte(
         idUtilisateur: idUtilisateur,
+        idUtilisateurCourant: idUtilisateur,
         motDePasse: controleurMotDePasse.text,
       );
       controleurMotDePasse.dispose();
@@ -156,11 +161,11 @@ class _ProfilViewState extends State<ProfilView> {
 
       MessagesFlottants.afficherSucces(context, 'Compte supprimé.');
       context.go(ApplicationRoutes.connexion);
-    } on ArgumentError catch (erreur) {
+    } on Object catch (erreur) {
       controleurMotDePasse.dispose();
       MessagesFlottants.afficherErreur(
         context,
-        erreur.message ?? 'Suppression impossible.',
+        GestionErreurs.messageUtilisateur(erreur),
       );
     }
   }

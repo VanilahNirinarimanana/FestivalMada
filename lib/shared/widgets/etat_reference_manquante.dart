@@ -23,6 +23,7 @@ class EtatReferenceManquante extends StatelessWidget {
     }
 
     return EtatVide(
+      centrer: true,
       titre: 'Données de référence manquantes',
       message: messages.join('\n'),
       icone: Icons.info_outline_rounded,

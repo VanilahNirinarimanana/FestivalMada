@@ -1,9 +1,9 @@
-import 'package:festivalmada/shared/models/favori.dart';
 import 'package:festivalmada/features/favoris/repositories/depot_favori.dart';
 import 'package:festivalmada/features/favoris/services/notificateur_favoris.dart';
 import 'package:festivalmada/features/festivals/repositories/depot_festival.dart';
 import 'package:festivalmada/features/authentification/repositories/depot_utilisateur.dart';
-
+import 'package:festivalmada/shared/models/favori.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 class ServiceFavori {
   ServiceFavori({
     DepotFavori? depotFavori,
@@ -21,37 +21,46 @@ class ServiceFavori {
   final DepotFestival _depotFestival;
   final NotificateurFavoris _notificateurFavoris;
 
-  Future<Favori> ajouter(Favori favori) async {
-    await _verifierReferences(favori);
-    await _verifierFavoriNonDuplique(
-      idUtilisateur: favori.idUtilisateur,
-      idFestival: favori.idFestival,
-    );
+  Future<Favori> ajouter(Favori favori) {
+    return GestionErreurs.executer(() async {
+      await _verifierReferences(favori);
+      await _verifierFavoriNonDuplique(
+        idUtilisateur: favori.idUtilisateur,
+        idFestival: favori.idFestival,
+      );
 
-    final favoriAvecDate = favori.copyWith(dateAjout: DateTime.now());
-    final favoriCree = await _depotFavori.ajouter(favoriAvecDate);
-    _notificateurFavoris.signalerChangement();
-    return favoriCree;
+      final favoriAvecDate = favori.copyWith(dateAjout: DateTime.now());
+      final favoriCree = await _depotFavori.ajouter(favoriAvecDate);
+      _notificateurFavoris.signalerChangement();
+      return favoriCree;
+    });
   }
 
-  Future<Favori> modifier(Favori favori) async {
-    _verifierIdentifiant(favori.id);
-    await _verifierReferences(favori);
-    await _verifierFavoriNonDuplique(
-      idUtilisateur: favori.idUtilisateur,
-      idFestival: favori.idFestival,
-      idExclu: favori.id,
-    );
-    return _depotFavori.modifier(favori);
+  Future<Favori> modifier(Favori favori) {
+    return GestionErreurs.executer(() async {
+      _verifierIdentifiant(favori.id);
+      await _verifierReferences(favori);
+      await _verifierFavoriNonDuplique(
+        idUtilisateur: favori.idUtilisateur,
+        idFestival: favori.idFestival,
+        idExclu: favori.id,
+      );
+      return _depotFavori.modifier(favori);
+    });
   }
 
-  Future<void> supprimer(int id) async {
-    final favori = await _depotFavori.obtenirParId(id);
-    if (favori == null) {
-      throw ArgumentError('Favori introuvable.');
-    }
-    await _depotFavori.supprimer(id);
-    _notificateurFavoris.signalerChangement();
+  Future<void> supprimer(int id, {required int idUtilisateurCourant}) {
+    return GestionErreurs.executer(() async {
+      final favori = await _depotFavori.obtenirParId(id);
+      if (favori == null) {
+        throw ArgumentError('Favori introuvable.');
+      }
+      if (favori.idUtilisateur != idUtilisateurCourant) {
+        throw ArgumentError('Vous ne pouvez supprimer que vos propres favoris.');
+      }
+      await _depotFavori.supprimer(id);
+      _notificateurFavoris.signalerChangement();
+    });
   }
 
   Future<Favori> ajouterFavori({
@@ -78,7 +87,7 @@ class ServiceFavori {
     if (favori == null) {
       throw ArgumentError('Favori introuvable.');
     }
-    await supprimer(favori.id!);
+    await supprimer(favori.id!, idUtilisateurCourant: idUtilisateur);
   }
 
   Future<bool> estFavori({
@@ -92,15 +101,17 @@ class ServiceFavori {
   }
 
   Future<List<Favori>> obtenirParUtilisateur(int idUtilisateur) {
-    return _depotFavori.obtenirParUtilisateur(idUtilisateur);
+    return GestionErreurs.executer(
+      () => _depotFavori.obtenirParUtilisateur(idUtilisateur),
+    );
   }
 
   Future<Favori?> obtenirParId(int id) {
-    return _depotFavori.obtenirParId(id);
+    return GestionErreurs.executer(() => _depotFavori.obtenirParId(id));
   }
 
   Future<List<Favori>> obtenirTous() {
-    return _depotFavori.obtenirTous();
+    return GestionErreurs.executer(() => _depotFavori.obtenirTous());
   }
 
   void _verifierIdentifiant(int? id) {

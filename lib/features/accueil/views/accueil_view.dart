@@ -17,6 +17,7 @@ import 'package:festivalmada/features/accueil/widgets/section_festivals_a_venir.
 import 'package:festivalmada/features/accueil/widgets/section_festivals_populaires.dart';
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class AccueilView extends StatefulWidget {
@@ -80,7 +81,7 @@ class _AccueilViewState extends State<AccueilView> {
         return;
       }
       setState(() {
-        _messageErreur = erreur.toString();
+        _messageErreur = GestionErreurs.messageUtilisateur(erreur);
       });
     } finally {
       if (mounted) {
@@ -92,6 +93,13 @@ class _AccueilViewState extends State<AccueilView> {
   void _planifierRecherche(String valeur) {
     _minuteurRecherche?.cancel();
     _minuteurRecherche = Timer(_delaiRecherche, _chargerDonnees);
+  }
+
+  void _reinitialiserRecherche() {
+    _minuteurRecherche?.cancel();
+    _controleurRecherche.clear();
+    setState(() {});
+    _chargerDonnees();
   }
 
   void _selectionnerCategorie(int? idCategorie) {
@@ -139,7 +147,7 @@ class _AccueilViewState extends State<AccueilView> {
 
     final donnees = _donnees;
     if (donnees == null) {
-      return const SizedBox.shrink();
+      return const IndicateurChargement();
     }
 
     if (donnees.aucunFestival && !_rechercheActive) {
@@ -156,7 +164,7 @@ class _AccueilViewState extends State<AccueilView> {
               onSubmitted: (_) => _chargerDonnees(),
             ),
             const SizedBox(height: 48),
-            const EtatVide(
+            const EtatVideListe(
               titre: TextesEtats.accueilVideTitre,
               message: TextesEtats.accueilVideMessage,
               icone: Icons.celebration_outlined,
@@ -218,13 +226,15 @@ class _AccueilViewState extends State<AccueilView> {
                   ),
                 ),
                 if (donnees.resultatsRecherche.isEmpty)
-                  const SliverFillRemaining(
+                  SliverFillRemaining(
                     hasScrollBody: false,
                     child: EtatVide(
-                      titre: 'Aucun résultat',
-                      message:
-                          'Aucun festival ne correspond à votre recherche.',
+                      centrer: true,
+                      titre: TextesEtats.rechercheVideTitre,
+                      message: TextesEtats.rechercheVideMessage,
                       icone: Icons.search_off_rounded,
+                      libelleAction: TextesEtats.reinitialiserFiltres,
+                      onAction: _reinitialiserRecherche,
                     ),
                   )
                 else
@@ -245,6 +255,21 @@ class _AccueilViewState extends State<AccueilView> {
                       },
                     ),
                   ),
+              ] else if (_idCategorieSelectionnee != null &&
+                  donnees.festivalVedette == null &&
+                  donnees.festivalsAVenir.isEmpty &&
+                  donnees.festivalsPopulaires.isEmpty) ...[
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: EtatVide(
+                    centrer: true,
+                    titre: TextesEtats.categorieVideTitre,
+                    message: TextesEtats.categorieVideMessage,
+                    icone: Icons.category_outlined,
+                    libelleAction: TextesEtats.reinitialiserFiltres,
+                    onAction: () => _selectionnerCategorie(null),
+                  ),
+                ),
               ] else ...[
                 if (donnees.festivalVedette != null)
                   SliverPadding(

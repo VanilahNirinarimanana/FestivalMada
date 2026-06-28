@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:festivalmada/features/festivals/controllers/controleur_categorie.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/shared/models/categorie.dart';
 import 'package:festivalmada/shared/widgets/etat_vide.dart';
@@ -42,7 +43,9 @@ class _GestionCategoriesViewState extends State<GestionCategoriesView> {
       if (!mounted) {
         return;
       }
-      setState(() => _messageErreur = erreur.toString());
+      setState(
+        () => _messageErreur = GestionErreurs.messageUtilisateur(erreur),
+      );
     } finally {
       if (mounted) {
         setState(() => _chargement = false);
@@ -78,7 +81,7 @@ class _GestionCategoriesViewState extends State<GestionCategoriesView> {
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           children: const [
-            EtatVide(
+            EtatVideListe(
               titre: 'Aucune catégorie',
               message: 'Aucune catégorie enregistrée pour le moment.',
               icone: Icons.category_outlined,

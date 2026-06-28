@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:festivalmada/features/festivals/controllers/controleur_region.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/shared/models/region.dart';
 import 'package:festivalmada/shared/widgets/etat_vide.dart';
@@ -42,7 +43,9 @@ class _GestionRegionsViewState extends State<GestionRegionsView> {
       if (!mounted) {
         return;
       }
-      setState(() => _messageErreur = erreur.toString());
+      setState(
+        () => _messageErreur = GestionErreurs.messageUtilisateur(erreur),
+      );
     } finally {
       if (mounted) {
         setState(() => _chargement = false);
@@ -78,7 +81,7 @@ class _GestionRegionsViewState extends State<GestionRegionsView> {
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           children: const [
-            EtatVide(
+            EtatVideListe(
               titre: 'Aucune région',
               message: 'Aucune région enregistrée pour le moment.',
               icone: Icons.map_outlined,

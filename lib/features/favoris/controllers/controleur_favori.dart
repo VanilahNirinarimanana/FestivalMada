@@ -24,8 +24,11 @@ class ControleurFavori {
     return _serviceFavori.modifier(favori);
   }
 
-  Future<void> supprimer(int id) {
-    return _serviceFavori.supprimer(id);
+  Future<void> supprimer(int id, int idUtilisateurCourant) {
+    return _serviceFavori.supprimer(
+      id,
+      idUtilisateurCourant: idUtilisateurCourant,
+    );
   }
 
   Future<Favori?> obtenirParId(int id) {

@@ -16,16 +16,22 @@ class ControleurCategorie {
 
   final ServiceCategorie _serviceCategorie;
 
-  Future<Categorie> ajouter(Categorie categorie) {
-    return _serviceCategorie.ajouter(categorie);
+  Future<Categorie> ajouter(
+    Categorie categorie,
+    int idUtilisateurCourant,
+  ) {
+    return _serviceCategorie.ajouter(categorie, idUtilisateurCourant);
   }
 
-  Future<Categorie> modifier(Categorie categorie) {
-    return _serviceCategorie.modifier(categorie);
+  Future<Categorie> modifier(
+    Categorie categorie,
+    int idUtilisateurCourant,
+  ) {
+    return _serviceCategorie.modifier(categorie, idUtilisateurCourant);
   }
 
-  Future<void> supprimer(int id) {
-    return _serviceCategorie.supprimer(id);
+  Future<void> supprimer(int id, int idUtilisateurCourant) {
+    return _serviceCategorie.supprimer(id, idUtilisateurCourant);
   }
 
   Future<Categorie?> obtenirParId(int id) {

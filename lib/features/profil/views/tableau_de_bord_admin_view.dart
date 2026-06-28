@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/profil/controllers/controleur_profil.dart';
 import 'package:festivalmada/features/profil/services/donnees_profil.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/features/profil/widgets/section_actions.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
@@ -47,7 +48,10 @@ class _TableauDeBordAdminViewState extends State<TableauDeBordAdminView> {
     });
 
     try {
-      final donnees = await _controleurProfil.obtenirProfil(idUtilisateur);
+      final donnees = await _controleurProfil.obtenirProfil(
+        idUtilisateur: idUtilisateur,
+        idUtilisateurCourant: idUtilisateur,
+      );
       if (!mounted) {
         return;
       }
@@ -56,7 +60,9 @@ class _TableauDeBordAdminViewState extends State<TableauDeBordAdminView> {
       if (!mounted) {
         return;
       }
-      setState(() => _messageErreur = erreur.toString());
+      setState(
+        () => _messageErreur = GestionErreurs.messageUtilisateur(erreur),
+      );
     } finally {
       if (mounted) {
         setState(() => _chargement = false);

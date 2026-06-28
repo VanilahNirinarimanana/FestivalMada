@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/authentification/widgets/carte_formulaire_auth.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/utils/validation_champs.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class ConnexionView extends StatefulWidget {
@@ -37,6 +39,10 @@ class _ConnexionViewState extends State<ConnexionView> {
   }
 
   Future<void> _seConnecter() async {
+    if (_chargement) {
+      return;
+    }
+
     if (!_cleFormulaire.currentState!.validate()) {
       return;
     }
@@ -54,10 +60,10 @@ class _ConnexionViewState extends State<ConnexionView> {
         return;
       }
       context.go(ApplicationRoutes.accueil);
-    } on ArgumentError catch (erreur) {
+    } on Object catch (erreur) {
       MessagesFlottants.afficherErreur(
         context,
-        erreur.message ?? 'Connexion impossible.',
+        GestionErreurs.messageUtilisateur(erreur),
       );
     } finally {
       if (mounted) {
@@ -120,18 +126,7 @@ class _ConnexionViewState extends State<ConnexionView> {
                               hintText: 'exemple@email.com',
                               prefixIcon: Icon(Icons.email_outlined),
                             ),
-                            validator: (valeur) {
-                              if (valeur == null || valeur.trim().isEmpty) {
-                                return 'L\'email est obligatoire.';
-                              }
-                              final formatEmail = RegExp(
-                                r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
-                              );
-                              if (!formatEmail.hasMatch(valeur.trim())) {
-                                return 'Le format de l\'email est invalide.';
-                              }
-                              return null;
-                            },
+                            validator: ValidationChamps.validateurEmail,
                           ),
                           const SizedBox(height: 16),
                           TextFormField(

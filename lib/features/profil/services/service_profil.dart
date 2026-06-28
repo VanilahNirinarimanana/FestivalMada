@@ -3,24 +3,230 @@ import 'package:festivalmada/features/profil/repositories/depot_profil.dart';
 import 'package:festivalmada/features/profil/services/donnees_profil.dart';
 import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/models/utilisateur.dart';
+import 'package:festivalmada/shared/utils/autorisation.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
+import 'package:festivalmada/shared/utils/validation_champs.dart';
 
 class ServiceProfil {
   ServiceProfil({DepotProfil? depotProfil})
       : _depotProfil = depotProfil ?? DepotProfil();
 
-  static final RegExp _formatEmail = RegExp(
-    r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
-  );
-
   final DepotProfil _depotProfil;
 
-  Future<DonneesProfil> obtenirProfil(int idUtilisateur) async {
-    final utilisateur = await _depotProfil.obtenirParId(idUtilisateur);
-    if (utilisateur == null) {
-      throw ArgumentError('Utilisateur introuvable.');
-    }
+  Future<DonneesProfil> obtenirProfil({
+    required int idUtilisateur,
+    required int idUtilisateurCourant,
+  }) {
+    return GestionErreurs.executer(() async {
+      await _verifierAccesProfil(
+        idUtilisateur: idUtilisateur,
+        idUtilisateurCourant: idUtilisateurCourant,
+      );
+      return _construireDonneesProfil(idUtilisateur);
+    });
+  }
 
+  Future<Utilisateur> mettreAJourProfil({
+    required int idUtilisateur,
+    required int idUtilisateurCourant,
+    required String nom,
+    required String prenom,
+    required String email,
+  }) {
+    return GestionErreurs.executer(() async {
+      Autorisation.verifierProprietaire(
+        idUtilisateurCourant: idUtilisateurCourant,
+        idUtilisateurCible: idUtilisateur,
+        utilisateurCourant:
+            await _obtenirUtilisateurOuErreur(idUtilisateurCourant),
+      );
+
+      final utilisateur = await _obtenirUtilisateurOuErreur(idUtilisateur);
+      final emailNormalise = ValidationChamps.normaliserEmail(email);
+
+      ValidationChamps.verifierTexteObligatoire(nom, 'Le nom');
+      ValidationChamps.verifierTexteObligatoire(prenom, 'Le prénom');
+      ValidationChamps.verifierEmail(emailNormalise);
+      await _verifierEmailUnique(emailNormalise, idExclu: idUtilisateur);
+
+      final utilisateurModifie = utilisateur.copyWith(
+        nom: ValidationChamps.normaliserTexte(nom),
+        prenom: ValidationChamps.normaliserTexte(prenom),
+        email: emailNormalise,
+      );
+
+      return _depotProfil.modifier(utilisateurModifie);
+    });
+  }
+
+  Future<Utilisateur> mettreAJourPhotoProfil({
+    required int idUtilisateur,
+    required int idUtilisateurCourant,
+    required String? photoProfil,
+  }) {
+    return GestionErreurs.executer(() async {
+      Autorisation.verifierProprietaire(
+        idUtilisateurCourant: idUtilisateurCourant,
+        idUtilisateurCible: idUtilisateur,
+        utilisateurCourant:
+            await _obtenirUtilisateurOuErreur(idUtilisateurCourant),
+      );
+
+      final utilisateur = await _obtenirUtilisateurOuErreur(idUtilisateur);
+      final photoNormalisee = photoProfil?.trim();
+
+      final utilisateurModifie = utilisateur.copyWith(
+        photoProfil: photoNormalisee?.isEmpty == true ? null : photoNormalisee,
+      );
+
+      return _depotProfil.modifier(utilisateurModifie);
+    });
+  }
+
+  Future<Utilisateur> changerMotDePasse({
+    required int idUtilisateur,
+    required int idUtilisateurCourant,
+    required String motDePasseActuel,
+    required String nouveauMotDePasse,
+    required String confirmationMotDePasse,
+  }) {
+    return GestionErreurs.executer(() async {
+      Autorisation.verifierProprietaire(
+        idUtilisateurCourant: idUtilisateurCourant,
+        idUtilisateurCible: idUtilisateur,
+        utilisateurCourant:
+            await _obtenirUtilisateurOuErreur(idUtilisateurCourant),
+      );
+
+      final utilisateur = await _obtenirUtilisateurOuErreur(idUtilisateur);
+
+      if (!SecuriteMotDePasse.verifier(
+        motDePasseActuel,
+        utilisateur.motDePasse,
+      )) {
+        throw ArgumentError('Le mot de passe actuel est incorrect.');
+      }
+
+      ValidationChamps.verifierMotDePasse(nouveauMotDePasse);
+      ValidationChamps.verifierConfirmationMotDePasse(
+        nouveauMotDePasse,
+        confirmationMotDePasse,
+      );
+
+      if (SecuriteMotDePasse.verifier(
+        nouveauMotDePasse,
+        utilisateur.motDePasse,
+      )) {
+        throw ArgumentError(
+          'Le nouveau mot de passe doit être différent de l\'actuel.',
+        );
+      }
+
+      final utilisateurModifie = utilisateur.copyWith(
+        motDePasse: SecuriteMotDePasse.hasher(nouveauMotDePasse),
+      );
+
+      return _depotProfil.modifier(utilisateurModifie);
+    });
+  }
+
+  Future<void> supprimerCompte({
+    required int idUtilisateur,
+    required int idUtilisateurCourant,
+    required String motDePasse,
+  }) {
+    return GestionErreurs.executer(() async {
+      Autorisation.verifierProprietaire(
+        idUtilisateurCourant: idUtilisateurCourant,
+        idUtilisateurCible: idUtilisateur,
+        utilisateurCourant:
+            await _obtenirUtilisateurOuErreur(idUtilisateurCourant),
+      );
+
+      final utilisateur = await _obtenirUtilisateurOuErreur(idUtilisateur);
+
+      if (!SecuriteMotDePasse.verifier(motDePasse, utilisateur.motDePasse)) {
+        throw ArgumentError('Le mot de passe est incorrect.');
+      }
+
+      final nombreFestivals =
+          await _depotProfil.compterFestivalsOrganisateur(idUtilisateur);
+      if (nombreFestivals > 0) {
+        throw ArgumentError(
+          'Supprimez vos festivals avant de supprimer votre compte.',
+        );
+      }
+
+      await _depotProfil.supprimerFavorisUtilisateur(idUtilisateur);
+      await _depotProfil.supprimer(idUtilisateur);
+    });
+  }
+
+  Future<List<Utilisateur>> listerUtilisateurs({
+    required int idUtilisateurCourant,
+  }) {
+    return GestionErreurs.executer(() async {
+      await _verifierAdministrateur(idUtilisateurCourant);
+      return _depotProfil.listerUtilisateurs();
+    });
+  }
+
+  Future<List<Festival>> listerFestivalsEnAttente({
+    required int idUtilisateurCourant,
+  }) {
+    return GestionErreurs.executer(() async {
+      await _verifierAdministrateur(idUtilisateurCourant);
+      return _depotProfil.listerFestivalsEnAttente();
+    });
+  }
+
+  Future<List<Festival>> listerFestivalsOrganisateur({
+    required int idOrganisateur,
+    required int idUtilisateurCourant,
+  }) {
+    return GestionErreurs.executer(() async {
+      final utilisateurCourant =
+          await _obtenirUtilisateurOuErreur(idUtilisateurCourant);
+      Autorisation.verifierOrganisateurOuAdministrateur(utilisateurCourant);
+      if (!Autorisation.estAdministrateur(utilisateurCourant) &&
+          idOrganisateur != idUtilisateurCourant) {
+        throw ArgumentError(
+          'Vous ne pouvez consulter que vos propres festivals.',
+        );
+      }
+      return _depotProfil.listerFestivalsOrganisateur(idOrganisateur);
+    });
+  }
+
+  Future<void> validerFestival({
+    required int idFestival,
+    required int idUtilisateurCourant,
+  }) {
+    return GestionErreurs.executer(() async {
+      await _verifierAdministrateur(idUtilisateurCourant);
+      return _depotProfil.mettreAJourStatutFestival(
+        idFestival: idFestival,
+        statut: StatutFestival.valide,
+      );
+    });
+  }
+
+  Future<void> refuserFestival({
+    required int idFestival,
+    required int idUtilisateurCourant,
+  }) {
+    return GestionErreurs.executer(() async {
+      await _verifierAdministrateur(idUtilisateurCourant);
+      return _depotProfil.mettreAJourStatutFestival(
+        idFestival: idFestival,
+        statut: StatutFestival.refuse,
+      );
+    });
+  }
+
+  Future<DonneesProfil> _construireDonneesProfil(int idUtilisateur) async {
+    final utilisateur = await _obtenirUtilisateurOuErreur(idUtilisateur);
     final statistiques = await _construireStatistiques(utilisateur);
     return DonneesProfil(
       utilisateur: utilisateur,
@@ -28,113 +234,21 @@ class ServiceProfil {
     );
   }
 
-  Future<Utilisateur> mettreAJourProfil({
+  Future<void> _verifierAccesProfil({
     required int idUtilisateur,
-    required String nom,
-    required String prenom,
-    required String email,
+    required int idUtilisateurCourant,
   }) async {
-    final utilisateur = await _obtenirUtilisateurOuErreur(idUtilisateur);
-    final emailNormalise = _normaliserEmail(email);
-
-    _verifierNom(nom);
-    _verifierPrenom(prenom);
-    _verifierFormatEmail(emailNormalise);
-    await _verifierEmailUnique(emailNormalise, idExclu: idUtilisateur);
-
-    final utilisateurModifie = utilisateur.copyWith(
-      nom: nom.trim(),
-      prenom: prenom.trim(),
-      email: emailNormalise,
-    );
-
-    return _depotProfil.modifier(utilisateurModifie);
-  }
-
-  Future<Utilisateur> mettreAJourPhotoProfil({
-    required int idUtilisateur,
-    required String? photoProfil,
-  }) async {
-    final utilisateur = await _obtenirUtilisateurOuErreur(idUtilisateur);
-    final photoNormalisee = photoProfil?.trim();
-
-    final utilisateurModifie = utilisateur.copyWith(
-      photoProfil: photoNormalisee?.isEmpty == true ? null : photoNormalisee,
-    );
-
-    return _depotProfil.modifier(utilisateurModifie);
-  }
-
-  Future<Utilisateur> changerMotDePasse({
-    required int idUtilisateur,
-    required String motDePasseActuel,
-    required String nouveauMotDePasse,
-    required String confirmationMotDePasse,
-  }) async {
-    final utilisateur = await _obtenirUtilisateurOuErreur(idUtilisateur);
-
-    if (!SecuriteMotDePasse.verifier(
-      motDePasseActuel,
-      utilisateur.motDePasse,
-    )) {
-      throw ArgumentError('Le mot de passe actuel est incorrect.');
-    }
-
-    _verifierMotDePasse(nouveauMotDePasse);
-    _verifierConfirmationMotDePasse(nouveauMotDePasse, confirmationMotDePasse);
-
-    final utilisateurModifie = utilisateur.copyWith(
-      motDePasse: SecuriteMotDePasse.hasher(nouveauMotDePasse),
-    );
-
-    return _depotProfil.modifier(utilisateurModifie);
-  }
-
-  Future<void> supprimerCompte({
-    required int idUtilisateur,
-    required String motDePasse,
-  }) async {
-    final utilisateur = await _obtenirUtilisateurOuErreur(idUtilisateur);
-
-    if (!SecuriteMotDePasse.verifier(motDePasse, utilisateur.motDePasse)) {
-      throw ArgumentError('Le mot de passe est incorrect.');
-    }
-
-    final nombreFestivals =
-        await _depotProfil.compterFestivalsOrganisateur(idUtilisateur);
-    if (nombreFestivals > 0) {
-      throw ArgumentError(
-        'Supprimez vos festivals avant de supprimer votre compte.',
-      );
-    }
-
-    await _depotProfil.supprimerFavorisUtilisateur(idUtilisateur);
-    await _depotProfil.supprimer(idUtilisateur);
-  }
-
-  Future<List<Utilisateur>> listerUtilisateurs() {
-    return _depotProfil.listerUtilisateurs();
-  }
-
-  Future<List<Festival>> listerFestivalsEnAttente() {
-    return _depotProfil.listerFestivalsEnAttente();
-  }
-
-  Future<List<Festival>> listerFestivalsOrganisateur(int idOrganisateur) {
-    return _depotProfil.listerFestivalsOrganisateur(idOrganisateur);
-  }
-
-  Future<void> validerFestival(int idFestival) {
-    return _depotProfil.mettreAJourStatutFestival(
-      idFestival: idFestival,
-      statut: StatutFestival.valide,
+    Autorisation.verifierProprietaire(
+      idUtilisateurCourant: idUtilisateurCourant,
+      idUtilisateurCible: idUtilisateur,
+      utilisateurCourant:
+          await _obtenirUtilisateurOuErreur(idUtilisateurCourant),
     );
   }
 
-  Future<void> refuserFestival(int idFestival) {
-    return _depotProfil.mettreAJourStatutFestival(
-      idFestival: idFestival,
-      statut: StatutFestival.refuse,
+  Future<void> _verifierAdministrateur(int idUtilisateurCourant) async {
+    Autorisation.verifierAdministrateur(
+      await _obtenirUtilisateurOuErreur(idUtilisateurCourant),
     );
   }
 
@@ -196,54 +310,6 @@ class ServiceProfil {
       throw ArgumentError('Utilisateur introuvable.');
     }
     return utilisateur;
-  }
-
-  String _normaliserEmail(String email) {
-    return email.trim().toLowerCase();
-  }
-
-  void _verifierNom(String nom) {
-    if (nom.trim().isEmpty) {
-      throw ArgumentError('Le nom est obligatoire.');
-    }
-  }
-
-  void _verifierPrenom(String prenom) {
-    if (prenom.trim().isEmpty) {
-      throw ArgumentError('Le prénom est obligatoire.');
-    }
-  }
-
-  void _verifierFormatEmail(String email) {
-    if (email.isEmpty) {
-      throw ArgumentError('L\'email est obligatoire.');
-    }
-    if (!_formatEmail.hasMatch(email)) {
-      throw ArgumentError('Le format de l\'email est invalide.');
-    }
-  }
-
-  void _verifierMotDePasse(String motDePasse) {
-    if (motDePasse.trim().isEmpty) {
-      throw ArgumentError('Le mot de passe est obligatoire.');
-    }
-    if (motDePasse.length < 6) {
-      throw ArgumentError(
-        'Le mot de passe doit contenir au moins 6 caractères.',
-      );
-    }
-  }
-
-  void _verifierConfirmationMotDePasse(
-    String motDePasse,
-    String confirmationMotDePasse,
-  ) {
-    if (confirmationMotDePasse.trim().isEmpty) {
-      throw ArgumentError('La confirmation du mot de passe est obligatoire.');
-    }
-    if (motDePasse != confirmationMotDePasse) {
-      throw ArgumentError('Les mots de passe ne correspondent pas.');
-    }
   }
 
   Future<void> _verifierEmailUnique(String email, {required int idExclu}) async {

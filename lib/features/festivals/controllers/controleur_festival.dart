@@ -7,8 +7,8 @@ class ControleurFestival {
 
   final ServiceFestival _serviceFestival;
 
-  Future<Festival> ajouter(Festival festival) {
-    return _serviceFestival.ajouter(festival);
+  Future<Festival> ajouter(Festival festival, int idUtilisateurCourant) {
+    return _serviceFestival.ajouter(festival, idUtilisateurCourant);
   }
 
   Future<Festival> modifier(Festival festival, int idUtilisateurCourant) {
@@ -25,6 +25,10 @@ class ControleurFestival {
 
   Future<List<Festival>> obtenirTous() {
     return _serviceFestival.obtenirTous();
+  }
+
+  Future<List<Festival>> obtenirFestivalsValides() {
+    return _serviceFestival.obtenirFestivalsValides();
   }
 
   Future<List<Festival>> rechercher({

@@ -16,16 +16,22 @@ class ControleurRegion {
 
   final ServiceRegion _serviceRegion;
 
-  Future<Region> ajouter(Region region) {
-    return _serviceRegion.ajouter(region);
+  Future<Region> ajouter(
+    Region region,
+    int idUtilisateurCourant,
+  ) {
+    return _serviceRegion.ajouter(region, idUtilisateurCourant);
   }
 
-  Future<Region> modifier(Region region) {
-    return _serviceRegion.modifier(region);
+  Future<Region> modifier(
+    Region region,
+    int idUtilisateurCourant,
+  ) {
+    return _serviceRegion.modifier(region, idUtilisateurCourant);
   }
 
-  Future<void> supprimer(int id) {
-    return _serviceRegion.supprimer(id);
+  Future<void> supprimer(int id, int idUtilisateurCourant) {
+    return _serviceRegion.supprimer(id, idUtilisateurCourant);
   }
 
   Future<Region?> obtenirParId(int id) {

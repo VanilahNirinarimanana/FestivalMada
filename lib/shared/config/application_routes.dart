@@ -23,6 +23,7 @@ import 'package:festivalmada/features/profil/views/tableau_de_bord_admin_view.da
 import 'package:festivalmada/features/profil/views/tableau_de_bord_organisateur_view.dart';
 import 'package:festivalmada/features/parametres/views/ecran_parametres.dart';
 import 'package:festivalmada/features/profil/views/validation_festivals_view.dart';
+import 'package:festivalmada/shared/utils/enumerations.dart';
 import 'package:festivalmada/shared/widgets/navigation_principale.dart';
 
 class ApplicationRoutes {
@@ -73,6 +74,30 @@ class ApplicationRoutes {
   static String modifierProgramme(int idFestival, int idProgramme) =>
       '/festivals/$idFestival/programmes/$idProgramme/modifier';
 
+  static bool requiertAdministrateur(String chemin) {
+    return chemin.startsWith(administration) ||
+        chemin.startsWith(listeUtilisateurs) ||
+        chemin.startsWith(validationFestivals) ||
+        chemin.startsWith(gestionCategories) ||
+        chemin.startsWith(gestionRegions);
+  }
+
+  static bool requiertOrganisateurOuAdministrateur(String chemin) {
+    if (chemin == ajouterFestival || chemin == tableauDeBordOrganisateur) {
+      return true;
+    }
+    if (RegExp(r'^/festivals/\d+/modifier$').hasMatch(chemin)) {
+      return true;
+    }
+    if (RegExp(r'^/festivals/\d+/programmes/ajouter$').hasMatch(chemin)) {
+      return true;
+    }
+    if (RegExp(r'^/festivals/\d+/programmes/\d+/modifier$').hasMatch(chemin)) {
+      return true;
+    }
+    return false;
+  }
+
   static GoRouter creerRouteur(EtatAuthentification etatAuthentification) {
     return GoRouter(
       initialLocation: connexion,
@@ -92,6 +117,22 @@ class ApplicationRoutes {
 
         if (etatAuthentification.connecte && estRouteAuth) {
           return accueil;
+        }
+
+        final utilisateur = etatAuthentification.utilisateur;
+        final role = utilisateur?.role;
+
+        if (requiertAdministrateur(chemin)) {
+          if (role != RoleUtilisateur.administrateur) {
+            return profil;
+          }
+        }
+
+        if (requiertOrganisateurOuAdministrateur(chemin)) {
+          if (role != RoleUtilisateur.organisateur &&
+              role != RoleUtilisateur.administrateur) {
+            return profil;
+          }
         }
 
         return null;

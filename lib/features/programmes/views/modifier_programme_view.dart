@@ -7,6 +7,7 @@ import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/features/programmes/widgets/formulaire_programme.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/programme.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
@@ -63,7 +64,7 @@ class _ModifierProgrammeViewState extends State<ModifierProgrammeView> {
         return;
       }
       setState(() {
-        _messageErreur = erreur.toString();
+        _messageErreur = GestionErreurs.messageUtilisateur(erreur);
       });
     } finally {
       if (mounted) {
@@ -73,6 +74,10 @@ class _ModifierProgrammeViewState extends State<ModifierProgrammeView> {
   }
 
   Future<void> _modifierProgramme(DonneesFormulaireProgramme donnees) async {
+    if (_enregistrement) {
+      return;
+    }
+
     final utilisateur = widget.etatAuthentification.utilisateur;
     final programme = _programme;
     if (utilisateur?.id == null || programme == null) {
@@ -110,10 +115,10 @@ class _ModifierProgrammeViewState extends State<ModifierProgrammeView> {
           widget.idProgramme,
         ),
       );
-    } on ArgumentError catch (erreur) {
+    } on Object catch (erreur) {
       MessagesFlottants.afficherErreur(
         context,
-        erreur.message ?? 'Modification impossible.',
+        GestionErreurs.messageUtilisateur(erreur),
       );
     } finally {
       if (mounted) {

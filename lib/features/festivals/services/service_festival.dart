@@ -4,6 +4,8 @@ import 'package:festivalmada/features/festivals/repositories/depot_festival.dart
 import 'package:festivalmada/features/festivals/repositories/depot_region.dart';
 import 'package:festivalmada/features/authentification/repositories/depot_utilisateur.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
+import 'package:festivalmada/shared/utils/validation_champs.dart';
 
 class ServiceFestival {
   ServiceFestival({
@@ -21,59 +23,85 @@ class ServiceFestival {
   final DepotCategorie _depotCategorie;
   final DepotUtilisateur _depotUtilisateur;
 
-  Future<Festival> ajouter(Festival festival) async {
-    _verifierChampsObligatoires(festival);
-    _verifierDates(festival);
-    await _verifierReferences(festival);
-    await _verifierOrganisateur(festival.idOrganisateur);
-    return _depotFestival.ajouter(festival);
+  Future<Festival> ajouter(
+    Festival festival,
+    int idUtilisateurCourant,
+  ) {
+    return GestionErreurs.executer(() async {
+      final festivalNormalise = _normaliserFestival(festival);
+      _verifierChampsObligatoires(festivalNormalise);
+      _verifierDates(festivalNormalise);
+      await _verifierReferences(festivalNormalise);
+      await _verifierOrganisateur(festivalNormalise.idOrganisateur);
+      await _verifierDroitOrganisateur(
+        idOrganisateur: festivalNormalise.idOrganisateur,
+        idUtilisateurCourant: idUtilisateurCourant,
+      );
+      await _verifierFestivalNonDuplique(
+        nom: festivalNormalise.nom,
+        idOrganisateur: festivalNormalise.idOrganisateur,
+      );
+      return _depotFestival.ajouter(festivalNormalise);
+    });
   }
 
   Future<Festival> modifier(
     Festival festival,
     int idUtilisateurCourant,
-  ) async {
-    _verifierIdentifiant(festival.id);
-    _verifierChampsObligatoires(festival);
-    _verifierDates(festival);
-    await _verifierReferences(festival);
+  ) {
+    return GestionErreurs.executer(() async {
+      final festivalNormalise = _normaliserFestival(festival);
+      _verifierIdentifiant(festivalNormalise.id);
+      _verifierChampsObligatoires(festivalNormalise);
+      _verifierDates(festivalNormalise);
+      await _verifierReferences(festivalNormalise);
 
-    final festivalExistant = await _depotFestival.obtenirParId(festival.id!);
-    if (festivalExistant == null) {
-      throw ArgumentError('Festival introuvable.');
-    }
+      final festivalExistant =
+          await _depotFestival.obtenirParId(festivalNormalise.id!);
+      if (festivalExistant == null) {
+        throw ArgumentError('Festival introuvable.');
+      }
 
-    await _verifierDroitOrganisateur(
-      idOrganisateur: festivalExistant.idOrganisateur,
-      idUtilisateurCourant: idUtilisateurCourant,
-    );
+      await _verifierDroitOrganisateur(
+        idOrganisateur: festivalExistant.idOrganisateur,
+        idUtilisateurCourant: idUtilisateurCourant,
+      );
+      await _verifierFestivalNonDuplique(
+        nom: festivalNormalise.nom,
+        idOrganisateur: festivalExistant.idOrganisateur,
+        idExclu: festivalNormalise.id,
+      );
 
-    final festivalModifie = festival.copyWith(
-      dateModification: DateTime.now(),
-    );
-    return _depotFestival.modifier(festivalModifie);
+      final festivalModifie = festivalNormalise.copyWith(
+        idOrganisateur: festivalExistant.idOrganisateur,
+        dateModification: DateTime.now(),
+      );
+      return _depotFestival.modifier(festivalModifie);
+    });
   }
 
-  Future<void> supprimer(int id, int idUtilisateurCourant) async {
-    final festival = await _depotFestival.obtenirParId(id);
-    if (festival == null) {
-      throw ArgumentError('Festival introuvable.');
-    }
+  Future<void> supprimer(int id, int idUtilisateurCourant) {
+    return GestionErreurs.executer(() async {
+      final festival = await _depotFestival.obtenirParId(id);
+      if (festival == null) {
+        throw ArgumentError('Festival introuvable.');
+      }
 
-    await _verifierDroitOrganisateur(
-      idOrganisateur: festival.idOrganisateur,
-      idUtilisateurCourant: idUtilisateurCourant,
-    );
+      await _verifierDroitOrganisateur(
+        idOrganisateur: festival.idOrganisateur,
+        idUtilisateurCourant: idUtilisateurCourant,
+      );
 
-    await _depotFestival.supprimer(id);
+      await _depotFestival.supprimer(id);
+    });
   }
 
   Future<Festival?> obtenirParId(int id) {
-    return _depotFestival.obtenirParId(id);
+    return GestionErreurs.executer(() => _depotFestival.obtenirParId(id));
   }
 
   Future<List<Festival>> obtenirTous() {
-    return _depotFestival.obtenirTous();
+    return GestionErreurs.executer(() => _depotFestival.obtenirTous());
   }
 
   Future<List<Festival>> rechercher({
@@ -81,20 +109,36 @@ class ServiceFestival {
     int? idRegion,
     int? idCategorie,
   }) {
-    return _depotFestival.listerAvecFiltres(
-      terme: terme,
-      idRegion: idRegion,
-      idCategorie: idCategorie,
+    return GestionErreurs.executer(
+      () => _depotFestival.listerAvecFiltres(
+        terme: terme,
+        idRegion: idRegion,
+        idCategorie: idCategorie,
+        statut: StatutFestival.valide,
+      ),
+    );
+  }
+
+  Future<List<Festival>> obtenirFestivalsValides() {
+    return rechercher();
+  }
+
+  Festival _normaliserFestival(Festival festival) {
+    return festival.copyWith(
+      nom: ValidationChamps.normaliserTexte(festival.nom),
+      lieu: ValidationChamps.normaliserTexte(festival.lieu),
+      description: festival.description?.trim().isEmpty == true
+          ? null
+          : festival.description?.trim(),
+      image: festival.image?.trim().isEmpty == true
+          ? null
+          : festival.image?.trim(),
     );
   }
 
   void _verifierChampsObligatoires(Festival festival) {
-    if (festival.nom.trim().isEmpty) {
-      throw ArgumentError('Le nom du festival est obligatoire.');
-    }
-    if (festival.lieu.trim().isEmpty) {
-      throw ArgumentError('Le lieu du festival est obligatoire.');
-    }
+    ValidationChamps.verifierTexteObligatoire(festival.nom, 'Le nom du festival');
+    ValidationChamps.verifierTexteObligatoire(festival.lieu, 'Le lieu du festival');
   }
 
   void _verifierIdentifiant(int? id) {
@@ -154,6 +198,21 @@ class ServiceFestival {
       throw ArgumentError(
         'Un organisateur ne peut modifier que ses propres festivals.',
       );
+    }
+  }
+
+  Future<void> _verifierFestivalNonDuplique({
+    required String nom,
+    required int idOrganisateur,
+    int? idExclu,
+  }) async {
+    final existe = await _depotFestival.existeParNomEtOrganisateur(
+      nom: nom,
+      idOrganisateur: idOrganisateur,
+      idExclu: idExclu,
+    );
+    if (existe) {
+      throw ArgumentError('Vous avez déjà un festival avec ce nom.');
     }
   }
 }

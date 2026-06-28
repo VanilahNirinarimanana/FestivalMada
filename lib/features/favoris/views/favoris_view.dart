@@ -6,6 +6,7 @@ import 'package:festivalmada/features/favoris/controllers/controleur_favori.dart
 import 'package:festivalmada/features/favoris/services/notificateur_favoris.dart';
 import 'package:festivalmada/features/favoris/widgets/bouton_favori_anime.dart';
 import 'package:festivalmada/features/favoris/widgets/etat_vide_favori.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_categorie.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_festival.dart';
@@ -54,6 +55,13 @@ class _FavorisViewState extends State<FavorisView> {
     super.dispose();
   }
 
+  List<Favori> get _favorisAffichables {
+    return _favoris.where((favori) {
+      final festival = _festivals[favori.idFestival];
+      return festival != null && festival.id != null;
+    }).toList(growable: false);
+  }
+
   void _surChangementFavoris() {
     _chargerDonnees();
   }
@@ -64,6 +72,8 @@ class _FavorisViewState extends State<FavorisView> {
       if (mounted) {
         setState(() {
           _chargement = false;
+          _messageErreur =
+              'Session expirée. Reconnectez-vous pour voir vos favoris.';
           _favoris = [];
           _festivals = {};
         });
@@ -107,7 +117,7 @@ class _FavorisViewState extends State<FavorisView> {
         return;
       }
       setState(() {
-        _messageErreur = erreur.toString();
+        _messageErreur = GestionErreurs.messageUtilisateur(erreur);
       });
     } finally {
       if (mounted) {
@@ -138,11 +148,12 @@ class _FavorisViewState extends State<FavorisView> {
       );
     }
 
-    if (_favoris.isEmpty) {
+    if (_favorisAffichables.isEmpty) {
       return const EtatVideFavori();
     }
 
     final idUtilisateur = widget.etatAuthentification.utilisateur!.id!;
+    final favoris = _favorisAffichables;
 
     return RefreshIndicator(
       onRefresh: _chargerDonnees,
@@ -153,15 +164,11 @@ class _FavorisViewState extends State<FavorisView> {
           return ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-            itemCount: _favoris.length,
+            itemCount: favoris.length,
             separatorBuilder: (context, index) => const SizedBox(height: 20),
             itemBuilder: (context, index) {
-              final favori = _favoris[index];
-              final festival = _festivals[favori.idFestival];
-
-              if (festival == null || festival.id == null) {
-                return const SizedBox.shrink();
-              }
+              final favori = favoris[index];
+              final festival = _festivals[favori.idFestival]!;
 
               final carte = Stack(
                 clipBehavior: Clip.none,

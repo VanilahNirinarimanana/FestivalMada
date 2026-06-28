@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 
 import 'package:festivalmada/shared/database/service_base_donnees.dart';
 import 'package:festivalmada/shared/models/festival.dart';
+import 'package:festivalmada/shared/utils/enumerations.dart';
 
 class DepotFestival {
   DepotFestival({ServiceBaseDonnees? serviceBaseDonnees})
@@ -63,14 +64,20 @@ class DepotFestival {
     String? terme,
     int? idRegion,
     int? idCategorie,
+    StatutFestival? statut = StatutFestival.valide,
   }) async {
     final conditions = <String>[];
     final arguments = <Object?>[];
 
+    if (statut != null) {
+      conditions.add('statut = ?');
+      arguments.add(statut.valeur);
+    }
+
     if (terme != null && terme.trim().isNotEmpty) {
-      final motif = '%${terme.trim()}%';
+      final motif = '%${_echapperMotifLike(terme.trim())}%';
       conditions.add(
-        '(nom LIKE ? OR lieu LIKE ? OR IFNULL(description, \'\') LIKE ?)',
+        '(nom LIKE ? ESCAPE \'\\\' OR lieu LIKE ? ESCAPE \'\\\' OR IFNULL(description, \'\') LIKE ? ESCAPE \'\\\')',
       );
       arguments.addAll([motif, motif, motif]);
     }
@@ -92,5 +99,35 @@ class DepotFestival {
       orderBy: 'date_debut ASC',
     );
     return resultats.map(Festival.fromMap).toList();
+  }
+
+  Future<bool> existeParNomEtOrganisateur({
+    required String nom,
+    required int idOrganisateur,
+    int? idExclu,
+  }) async {
+    final conditions = <String>['LOWER(nom) = ?', 'id_organisateur = ?'];
+    final arguments = <Object?>[nom.trim().toLowerCase(), idOrganisateur];
+
+    if (idExclu != null) {
+      conditions.add('id != ?');
+      arguments.add(idExclu);
+    }
+
+    final resultats = await _base.query(
+      _nomTable,
+      columns: const ['id'],
+      where: conditions.join(' AND '),
+      whereArgs: arguments,
+      limit: 1,
+    );
+    return resultats.isNotEmpty;
+  }
+
+  String _echapperMotifLike(String valeur) {
+    return valeur
+        .replaceAll('\\', '\\\\')
+        .replaceAll('%', '\\%')
+        .replaceAll('_', '\\_');
   }
 }

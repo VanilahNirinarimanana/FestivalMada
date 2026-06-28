@@ -16,6 +16,8 @@ import 'package:festivalmada/shared/models/categorie.dart';
 import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/models/region.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
+import 'package:festivalmada/shared/utils/filtre_collection.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 import 'package:festivalmada/shared/widgets/carte_festival.dart';
 
@@ -35,10 +37,12 @@ class _FestivalListViewState extends State<FestivalListView> {
   final ControleurFestival _controleurFestival = ControleurFestival();
   final ControleurCategorie _controleurCategorie = ControleurCategorie();
   final ControleurRegion _controleurRegion = ControleurRegion();
+  final TextEditingController _controleurRecherche = TextEditingController();
 
   bool _chargement = true;
   String? _messageErreur;
   List<Festival> _festivals = [];
+  List<Festival> _festivalsSource = [];
   List<Region> _regions = [];
   List<Categorie> _categories = [];
   Map<int, String> _nomsRegions = {};
@@ -53,10 +57,22 @@ class _FestivalListViewState extends State<FestivalListView> {
         role == RoleUtilisateur.administrateur;
   }
 
+  bool get _filtresActifs => FiltreCollection.filtresActifs(
+        terme: _termeRecherche,
+        idRegion: _idRegionSelectionnee,
+        idCategorie: _idCategorieSelectionnee,
+      );
+
   @override
   void initState() {
     super.initState();
     _chargerDonnees();
+  }
+
+  @override
+  void dispose() {
+    _controleurRecherche.dispose();
+    super.dispose();
   }
 
   Future<void> _chargerDonnees() async {
@@ -66,11 +82,7 @@ class _FestivalListViewState extends State<FestivalListView> {
     });
 
     try {
-      final festivals = await _controleurFestival.rechercher(
-        terme: _termeRecherche.isEmpty ? null : _termeRecherche,
-        idRegion: _idRegionSelectionnee,
-        idCategorie: _idCategorieSelectionnee,
-      );
+      final festivals = await _controleurFestival.obtenirFestivalsValides();
       final categories = await _controleurCategorie.obtenirTous();
       final regions = await _controleurRegion.obtenirTous();
 
@@ -79,7 +91,7 @@ class _FestivalListViewState extends State<FestivalListView> {
       }
 
       setState(() {
-        _festivals = festivals;
+        _festivalsSource = festivals;
         _regions = regions;
         _categories = categories;
         _nomsRegions = {
@@ -91,12 +103,13 @@ class _FestivalListViewState extends State<FestivalListView> {
             if (categorie.id != null) categorie.id!: categorie.nom,
         };
       });
+      _appliquerFiltresLocaux();
     } catch (erreur) {
       if (!mounted) {
         return;
       }
       setState(() {
-        _messageErreur = erreur.toString();
+        _messageErreur = GestionErreurs.messageUtilisateur(erreur);
       });
     } finally {
       if (mounted) {
@@ -105,8 +118,25 @@ class _FestivalListViewState extends State<FestivalListView> {
     }
   }
 
-  void _appliquerFiltres() {
-    _chargerDonnees();
+  void _appliquerFiltresLocaux() {
+    setState(() {
+      _festivals = FiltreCollection.filtrerFestivals(
+        source: _festivalsSource,
+        terme: _termeRecherche,
+        idRegion: _idRegionSelectionnee,
+        idCategorie: _idCategorieSelectionnee,
+      );
+    });
+  }
+
+  void _reinitialiserFiltres() {
+    _controleurRecherche.clear();
+    setState(() {
+      _termeRecherche = '';
+      _idRegionSelectionnee = null;
+      _idCategorieSelectionnee = null;
+    });
+    _appliquerFiltresLocaux();
   }
 
   @override
@@ -154,10 +184,11 @@ class _FestivalListViewState extends State<FestivalListView> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
             sliver: SliverToBoxAdapter(
               child: BarreRecherche(
+                controleur: _controleurRecherche,
                 indication: 'Rechercher un festival...',
                 onChanged: (valeur) {
                   setState(() => _termeRecherche = valeur.trim());
-                  _appliquerFiltres();
+                  _appliquerFiltresLocaux();
                 },
               ),
             ),
@@ -170,7 +201,7 @@ class _FestivalListViewState extends State<FestivalListView> {
                 idRegionSelectionnee: _idRegionSelectionnee,
                 onSelectionChanged: (valeur) {
                   setState(() => _idRegionSelectionnee = valeur);
-                  _appliquerFiltres();
+                  _appliquerFiltresLocaux();
                 },
               ),
             ),
@@ -183,7 +214,7 @@ class _FestivalListViewState extends State<FestivalListView> {
                 idCategorieSelectionnee: _idCategorieSelectionnee,
                 onSelectionChanged: (valeur) {
                   setState(() => _idCategorieSelectionnee = valeur);
-                  _appliquerFiltres();
+                  _appliquerFiltresLocaux();
                 },
               ),
             ),
@@ -214,21 +245,19 @@ class _FestivalListViewState extends State<FestivalListView> {
             SliverFillRemaining(
               hasScrollBody: false,
               child: EtatVide(
-                titre: _termeRecherche.isNotEmpty ||
-                        _idRegionSelectionnee != null ||
-                        _idCategorieSelectionnee != null
-                    ? 'Aucun festival trouvé'
+                centrer: true,
+                titre: _filtresActifs
+                    ? TextesEtats.rechercheVideTitre
                     : TextesEtats.festivalVideTitre,
-                message: _termeRecherche.isNotEmpty ||
-                        _idRegionSelectionnee != null ||
-                        _idCategorieSelectionnee != null
-                    ? 'Modifiez vos critères de recherche ou de filtre.'
+                message: _filtresActifs
+                    ? TextesEtats.rechercheVideMessage
                     : TextesEtats.festivalVideMessage,
-                icone: _termeRecherche.isNotEmpty ||
-                        _idRegionSelectionnee != null ||
-                        _idCategorieSelectionnee != null
+                icone: _filtresActifs
                     ? Icons.search_off_rounded
                     : Icons.celebration_outlined,
+                libelleAction:
+                    _filtresActifs ? TextesEtats.reinitialiserFiltres : null,
+                onAction: _filtresActifs ? _reinitialiserFiltres : null,
               ),
             )
           else

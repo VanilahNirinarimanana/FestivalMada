@@ -8,67 +8,61 @@ class EtatErreur extends StatelessWidget {
     required this.message,
     required this.onReessayer,
     this.titre = 'Une erreur est survenue',
+    this.centrer = true,
   });
 
   final String message;
   final VoidCallback onReessayer;
   final String titre;
+  final bool centrer;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return LayoutBuilder(
-      builder: (context, contraintes) {
-        return SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: contraintes.maxHeight),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(
-                  DimensionsApplication.paddingEtat,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.error_outline_rounded,
-                      size: DimensionsApplication.iconeXl,
-                      color: colorScheme.error,
-                    ),
-                    const SizedBox(height: DimensionsApplication.espacementL),
-                    Text(
-                      titre,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: DimensionsApplication.espacementS),
-                    Text(
-                      _messageAmical(message),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        height: 1.5,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: DimensionsApplication.espacementXl),
-                    FilledButton.icon(
-                      onPressed: onReessayer,
-                      icon: const Icon(Icons.refresh_rounded),
-                      label: const Text('Réessayer'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+    final contenu = Padding(
+      padding: const EdgeInsets.all(DimensionsApplication.paddingEtat),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.error_outline_rounded,
+            size: DimensionsApplication.iconeXl,
+            color: colorScheme.error,
           ),
-        );
-      },
+          const SizedBox(height: DimensionsApplication.espacementL),
+          Text(
+            titre,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: DimensionsApplication.espacementS),
+          Text(
+            _messageAmical(message),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+              height: 1.5,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: DimensionsApplication.espacementXl),
+          FilledButton.icon(
+            onPressed: onReessayer,
+            icon: const Icon(Icons.refresh_rounded),
+            label: const Text('Réessayer'),
+          ),
+        ],
+      ),
     );
+
+    if (centrer) {
+      return Center(child: contenu);
+    }
+
+    return contenu;
   }
 
   static String _messageAmical(String message) {

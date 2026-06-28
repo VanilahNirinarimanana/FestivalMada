@@ -20,6 +20,7 @@ class EtatVideFavori extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return EtatVide(
+      centrer: true,
       titre: titre,
       message: message,
       icone: icone,

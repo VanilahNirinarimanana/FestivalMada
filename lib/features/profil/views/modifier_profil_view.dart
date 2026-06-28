@@ -5,6 +5,7 @@ import 'package:festivalmada/features/authentification/services/etat_authentific
 import 'package:festivalmada/features/profil/controllers/controleur_profil.dart';
 import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/features/profil/widgets/photo_profil.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
@@ -55,6 +56,10 @@ class _ModifierProfilViewState extends State<ModifierProfilView> {
   }
 
   Future<void> _enregistrer() async {
+    if (_enregistrement) {
+      return;
+    }
+
     if (!_cleFormulaire.currentState!.validate()) {
       return;
     }
@@ -70,6 +75,7 @@ class _ModifierProfilViewState extends State<ModifierProfilView> {
     try {
       var utilisateur = await _controleurProfil.mettreAJourProfil(
         idUtilisateur: idUtilisateur,
+        idUtilisateurCourant: idUtilisateur,
         nom: _controleurNom.text,
         prenom: _controleurPrenom.text,
         email: _controleurEmail.text,
@@ -77,6 +83,7 @@ class _ModifierProfilViewState extends State<ModifierProfilView> {
 
       utilisateur = await _controleurProfil.mettreAJourPhotoProfil(
         idUtilisateur: idUtilisateur,
+        idUtilisateurCourant: idUtilisateur,
         photoProfil: _controleurPhoto.text,
       );
 
@@ -88,10 +95,10 @@ class _ModifierProfilViewState extends State<ModifierProfilView> {
 
       MessagesFlottants.afficherSucces(context, 'Profil mis à jour avec succès.');
       context.pop();
-    } on ArgumentError catch (erreur) {
+    } on Object catch (erreur) {
       MessagesFlottants.afficherErreur(
         context,
-        erreur.message ?? 'Modification impossible.',
+        GestionErreurs.messageUtilisateur(erreur),
       );
     } finally {
       if (mounted) {

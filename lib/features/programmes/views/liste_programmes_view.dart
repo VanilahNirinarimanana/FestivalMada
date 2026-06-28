@@ -12,6 +12,7 @@ import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/models/programme.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
+import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class ListeProgrammesView extends StatefulWidget {
@@ -85,7 +86,7 @@ class _ListeProgrammesViewState extends State<ListeProgrammesView> {
         return;
       }
       setState(() {
-        _messageErreur = erreur.toString();
+        _messageErreur = GestionErreurs.messageUtilisateur(erreur);
       });
     } finally {
       if (mounted) {
@@ -140,6 +141,7 @@ class _ListeProgrammesViewState extends State<ListeProgrammesView> {
 
     if (_programmes.isEmpty) {
       return EtatVide(
+        centrer: true,
         titre: TextesEtats.programmeVideTitre,
         message: _peutModifier
             ? 'Ajoutez la première activité au programme de ce festival.'
