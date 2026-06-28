@@ -29,4 +29,8 @@ class ControleurUtilisateur {
   Future<List<Utilisateur>> obtenirTous(int idUtilisateurCourant) {
     return _serviceUtilisateur.obtenirTous(idUtilisateurCourant);
   }
+
+  Future<Map<int, String>> obtenirNomsParIds(Set<int> ids) {
+    return _serviceUtilisateur.obtenirNomsParIds(ids);
+  }
 }

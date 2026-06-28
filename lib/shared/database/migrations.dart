@@ -15,6 +15,9 @@ class Migrations {
     await _creerTablesVersion1(db);
     await insererDonneesReferencesSiAbsentes(db);
     await insererAdministrateurParDefautSiAbsent(db);
+    await promouvoirOrganisateurDreamFestival(db);
+    await reinitialiserMotDePasseOrganisateurFestivalOrg(db);
+    await configurerOrganisateurMadagascarCulture(db);
   }
 
   static Future<void> onUpgrade(
@@ -32,6 +35,114 @@ class Migrations {
   static Future<void> onOpen(Database db) async {
     await insererDonneesReferencesSiAbsentes(db);
     await insererAdministrateurParDefautSiAbsent(db);
+    await promouvoirOrganisateurDreamFestival(db);
+    await reinitialiserMotDePasseOrganisateurFestivalOrg(db);
+    await configurerOrganisateurMadagascarCulture(db);
+  }
+
+  /// Promeut le compte « Dream Festival » en organisateur s'il existe encore en visiteur.
+  static Future<void> promouvoirOrganisateurDreamFestival(Database db) async {
+    final prenom = DonneesReference.prenomOrganisateurDreamFestival.toLowerCase();
+    final nom = DonneesReference.nomOrganisateurDreamFestival.toLowerCase();
+    final libelleComplet = '$prenom $nom';
+
+    await db.rawUpdate(
+      '''
+      UPDATE utilisateur
+      SET role = ?
+      WHERE role = ?
+        AND (
+          (LOWER(TRIM(prenom)) = ? AND LOWER(TRIM(nom)) = ?)
+          OR LOWER(TRIM(nom || ' ' || prenom)) = ?
+          OR LOWER(TRIM(prenom || ' ' || nom)) = ?
+          OR LOWER(TRIM(nom)) = ?
+        )
+      ''',
+      [
+        RoleUtilisateur.organisateur.valeur,
+        RoleUtilisateur.visiteur.valeur,
+        prenom,
+        nom,
+        libelleComplet,
+        libelleComplet,
+        libelleComplet,
+      ],
+    );
+  }
+
+  /// Réinitialise le mot de passe du compte organisateur démo festival@org.com.
+  static Future<void> reinitialiserMotDePasseOrganisateurFestivalOrg(
+    Database db,
+  ) async {
+    final motDePasseHashe = SecuriteMotDePasse.hasher(
+      DonneesReference.motDePasseOrganisateurFestivalOrg,
+    );
+    final emails = <String>{
+      DonneesReference.emailOrganisateurFestivalOrg.toLowerCase(),
+      'festival@org;com',
+    };
+
+    for (final email in emails) {
+      await db.rawUpdate(
+        'UPDATE utilisateur SET mot_de_passe = ? WHERE LOWER(email) = ?',
+        [motDePasseHashe, email],
+      );
+    }
+  }
+
+  /// Crée ou met à jour le compte organisateur démo « Madagascar Culture ».
+  static Future<void> configurerOrganisateurMadagascarCulture(Database db) async {
+    final email =
+        DonneesReference.emailOrganisateurMadagascarCulture.toLowerCase();
+    final motDePasseHashe = SecuriteMotDePasse.hasher(
+      DonneesReference.motDePasseOrganisateurMadagascarCulture,
+    );
+    final prenom =
+        DonneesReference.prenomOrganisateurMadagascarCulture.toLowerCase();
+    final nom = DonneesReference.nomOrganisateurMadagascarCulture.toLowerCase();
+    final libelleComplet = '$prenom $nom';
+
+    await db.rawUpdate(
+      '''
+      UPDATE utilisateur
+      SET email = ?, mot_de_passe = ?, role = ?
+      WHERE LOWER(TRIM(prenom)) = ? AND LOWER(TRIM(nom)) = ?
+         OR LOWER(TRIM(prenom || ' ' || nom)) = ?
+         OR LOWER(TRIM(nom || ' ' || prenom)) = ?
+         OR LOWER(email) = ?
+      ''',
+      [
+        email,
+        motDePasseHashe,
+        RoleUtilisateur.organisateur.valeur,
+        prenom,
+        nom,
+        libelleComplet,
+        libelleComplet,
+        email,
+      ],
+    );
+
+    await db.rawInsert(
+      '''
+      INSERT INTO utilisateur (
+        nom, prenom, email, mot_de_passe, role, date_creation
+      )
+      SELECT ?, ?, ?, ?, ?, ?
+      WHERE NOT EXISTS (
+        SELECT 1 FROM utilisateur WHERE LOWER(email) = ?
+      )
+      ''',
+      [
+        DonneesReference.nomOrganisateurMadagascarCulture,
+        DonneesReference.prenomOrganisateurMadagascarCulture,
+        email,
+        motDePasseHashe,
+        RoleUtilisateur.organisateur.valeur,
+        DateTime.now().toIso8601String(),
+        email,
+      ],
+    );
   }
 
   static Future<void> insererDonneesReferencesSiAbsentes(Database db) async {

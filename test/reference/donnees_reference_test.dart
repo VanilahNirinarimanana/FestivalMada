@@ -163,5 +163,57 @@ void main() {
       expect(festivalCree.nom, 'Donia');
       expect(festivalCree.statut, StatutFestival.enAttente);
     });
+
+    test(
+        'Le catalogue organisateur inclut ses festivals en attente de validation',
+        () async {
+      final etatAuth = EtatAuthentification();
+      final regions = await ControleurRegion().obtenirTous();
+      final categories = await ControleurCategorie().obtenirTous();
+
+      final utilisateurInscrit = await etatAuth.controleur.inscription(
+        nom: 'Rabe',
+        prenom: 'Paul',
+        email: 'rabe@festival.mg',
+        motDePasse: 'MotDePasse123',
+        confirmationMotDePasse: 'MotDePasse123',
+        role: RoleUtilisateur.visiteur,
+      );
+
+      final organisateur = await DepotUtilisateur().modifier(
+        utilisateurInscrit.copyWith(role: RoleUtilisateur.organisateur),
+      );
+
+      await ControleurFestival().ajouter(
+        Festival(
+          nom: 'Zegny Zo',
+          description: 'Festival en attente visible dans le catalogue.',
+          dateDebut: DateTime(2025, 8, 1),
+          dateFin: DateTime(2025, 8, 3),
+          lieu: 'Antananarivo',
+          statut: StatutFestival.enAttente,
+          idRegion: regions.first.id!,
+          idCategorie: categories.first.id!,
+          idOrganisateur: organisateur.id!,
+          dateCreation: DateTime.now(),
+        ),
+        organisateur.id!,
+      );
+
+      final catalogue = await ControleurFestival().obtenirFestivalsCatalogue(
+        idUtilisateurCourant: organisateur.id,
+      );
+
+      expect(
+        catalogue.any(
+          (festival) =>
+              festival.nom == 'Zegny Zo' &&
+              festival.statut == StatutFestival.enAttente,
+        ),
+        isTrue,
+        reason:
+            'L\'organisateur doit voir ses festivals non validés dans le catalogue.',
+      );
+    });
   });
 }

@@ -101,6 +101,25 @@ class DepotFestival {
     return resultats.map(Festival.fromMap).toList();
   }
 
+  /// Festivals validés pour tous, plus les festivals non validés de l'organisateur.
+  Future<List<Festival>> listerCatalogue({int? idOrganisateur}) async {
+    if (idOrganisateur == null) {
+      return listerAvecFiltres(statut: StatutFestival.valide);
+    }
+
+    final resultats = await _base.query(
+      _nomTable,
+      where: 'statut = ? OR (id_organisateur = ? AND statut != ?)',
+      whereArgs: [
+        StatutFestival.valide.valeur,
+        idOrganisateur,
+        StatutFestival.valide.valeur,
+      ],
+      orderBy: 'date_debut ASC',
+    );
+    return resultats.map(Festival.fromMap).toList();
+  }
+
   Future<bool> existeParNomEtOrganisateur({
     required String nom,
     required int idOrganisateur,
@@ -137,18 +156,6 @@ class DepotFestival {
       return null;
     }
     return Festival.fromMap(resultats.first);
-  }
-
-  Future<List<Festival>> listerNonValidesParOrganisateur(
-    int idOrganisateur,
-  ) async {
-    final resultats = await _base.query(
-      _nomTable,
-      where: 'id_organisateur = ? AND statut != ?',
-      whereArgs: [idOrganisateur, StatutFestival.valide.valeur],
-      orderBy: 'date_debut ASC',
-    );
-    return resultats.map(Festival.fromMap).toList();
   }
 
   String _echapperMotifLike(String valeur) {

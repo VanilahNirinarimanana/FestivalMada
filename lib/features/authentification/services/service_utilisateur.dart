@@ -60,6 +60,12 @@ class ServiceUtilisateur {
     });
   }
 
+  Future<Map<int, String>> obtenirNomsParIds(Set<int> ids) {
+    return GestionErreurs.executer(
+      () => _depotUtilisateur.obtenirNomsParIds(ids),
+    );
+  }
+
   Utilisateur _normaliser(Utilisateur utilisateur) {
     return utilisateur.copyWith(
       nom: ValidationChamps.normaliserTexte(utilisateur.nom),

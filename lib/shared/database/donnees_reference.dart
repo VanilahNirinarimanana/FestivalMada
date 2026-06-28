@@ -186,4 +186,17 @@ class DonneesReference {
   static const String motDePasseAdministrateur = 'Admin@FestivalMada2026';
   static const String nomAdministrateur = 'Mada';
   static const String prenomAdministrateur = 'Admin';
+
+  static const String prenomOrganisateurDreamFestival = 'Dream';
+  static const String nomOrganisateurDreamFestival = 'Festival';
+
+  static const String emailOrganisateurFestivalOrg = 'festival@org.com';
+  static const String motDePasseOrganisateurFestivalOrg = 'Festival1234';
+
+  static const String prenomOrganisateurMadagascarCulture = 'Madagascar';
+  static const String nomOrganisateurMadagascarCulture = 'Culture';
+  static const String emailOrganisateurMadagascarCulture =
+      'madagascar.culture@festivalmada.mg';
+  static const String motDePasseOrganisateurMadagascarCulture =
+      'MadagascarCulture1234';
 }

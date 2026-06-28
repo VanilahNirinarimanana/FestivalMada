@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/programmes/controllers/controleur_programme.dart';
@@ -8,6 +7,8 @@ import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/programme.dart';
 import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/utils/navigation_retour.dart';
+import 'package:festivalmada/shared/widgets/ecran_avec_retour.dart';
 
 class AjouterProgrammeView extends StatefulWidget {
   const AjouterProgrammeView({
@@ -51,7 +52,7 @@ class _AjouterProgrammeViewState extends State<AjouterProgrammeView> {
         idFestival: widget.idFestival,
       );
 
-      final programmeCree = await _controleurProgramme.ajouter(
+      await _controleurProgramme.ajouter(
         programme,
         utilisateur!.id!,
       );
@@ -62,16 +63,10 @@ class _AjouterProgrammeViewState extends State<AjouterProgrammeView> {
 
       MessagesFlottants.afficherSucces(context, 'Programme ajouté avec succès.');
 
-      if (programmeCree.id != null) {
-        context.go(
-          ApplicationRoutes.detailProgramme(
-            widget.idFestival,
-            programmeCree.id!,
-          ),
-        );
-      } else {
-        context.go(ApplicationRoutes.listeProgrammes(widget.idFestival));
-      }
+      NavigationRetour.retour(
+        context,
+        routeSecours: ApplicationRoutes.listeProgrammes(widget.idFestival),
+      );
     } on Object catch (erreur) {
       MessagesFlottants.afficherErreur(
         context,
@@ -86,14 +81,18 @@ class _AjouterProgrammeViewState extends State<AjouterProgrammeView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Ajouter une activité'),
+    return EcranAvecRetour(
+      routeSecours: ApplicationRoutes.listeProgrammes(widget.idFestival),
+      child: Scaffold(
+      appBar: NavigationRetour.appBar(
+        context: context,
+        titre: 'Ajouter une activité',
       ),
       body: FormulaireProgramme(
         chargement: _enregistrement,
         libelleBouton: 'Ajouter au programme',
         onSoumettre: _creerProgramme,
+      ),
       ),
     );
   }

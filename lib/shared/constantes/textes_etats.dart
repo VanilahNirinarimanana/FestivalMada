@@ -9,6 +9,11 @@ class TextesEtats {
   static const festivalVideMessage =
       'Les festivals ajoutés par les organisateurs apparaîtront ici.';
 
+  static const festivalVideOrganisateurTitre = 'Aucun festival validé';
+  static const festivalVideOrganisateurMessage =
+      'Vos festivals en attente de validation apparaîtront ici avec le badge « En attente ». '
+      'Consultez aussi le tableau de bord organisateur dans votre profil.';
+
   static const programmeVideTitre = 'Aucun programme';
   static const programmeVideMessage =
       'Les activités planifiées pour ce festival apparaîtront ici.';

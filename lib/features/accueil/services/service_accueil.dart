@@ -1,5 +1,6 @@
 import 'package:festivalmada/features/accueil/repositories/depot_accueil.dart';
 import 'package:festivalmada/features/accueil/services/donnees_accueil.dart';
+import 'package:festivalmada/features/authentification/repositories/depot_utilisateur.dart';
 import 'package:festivalmada/features/festivals/repositories/depot_categorie.dart';
 import 'package:festivalmada/features/festivals/repositories/depot_region.dart';
 import 'package:festivalmada/shared/models/festival.dart';
@@ -10,9 +11,11 @@ class ServiceAccueil {
     DepotAccueil? depotAccueil,
     DepotCategorie? depotCategorie,
     DepotRegion? depotRegion,
+    DepotUtilisateur? depotUtilisateur,
   })  : _depotAccueil = depotAccueil ?? DepotAccueil(),
         _depotCategorie = depotCategorie ?? DepotCategorie(),
-        _depotRegion = depotRegion ?? DepotRegion();
+        _depotRegion = depotRegion ?? DepotRegion(),
+        _depotUtilisateur = depotUtilisateur ?? DepotUtilisateur();
 
   static const int _limiteAVenir = 10;
   static const int _limitePopulaires = 10;
@@ -20,6 +23,7 @@ class ServiceAccueil {
   final DepotAccueil _depotAccueil;
   final DepotCategorie _depotCategorie;
   final DepotRegion _depotRegion;
+  final DepotUtilisateur _depotUtilisateur;
 
   Future<DonneesAccueil> chargerAccueil({
     String? terme,
@@ -45,6 +49,7 @@ class ServiceAccueil {
         terme: termeRecherche,
         idCategorie: idCategorie,
       );
+      final nomsOrganisateurs = await _chargerNomsOrganisateurs(festivals);
 
       return DonneesAccueil(
         categories: categories,
@@ -54,6 +59,7 @@ class ServiceAccueil {
           festivals,
           nomsRegions,
           nomsCategories,
+          nomsOrganisateurs,
         ),
         aucunFestival: aucunFestival,
       );
@@ -71,6 +77,11 @@ class ServiceAccueil {
       limite: _limitePopulaires,
       idCategorie: idCategorie,
     );
+    final nomsOrganisateurs = await _chargerNomsOrganisateurs([
+      ?festivalVedette,
+      ...festivalsAVenir,
+      ...festivalsPopulaires.map((resultat) => resultat.festival),
+    ]);
 
     FestivalAccueil? vedetteEnrichie;
     if (festivalVedette != null) {
@@ -78,6 +89,7 @@ class ServiceAccueil {
         festivalVedette,
         nomsRegions,
         nomsCategories,
+        nomsOrganisateurs,
       );
     }
 
@@ -88,6 +100,7 @@ class ServiceAccueil {
         festivalsAVenir,
         nomsRegions,
         nomsCategories,
+        nomsOrganisateurs,
       ),
       festivalsPopulaires: festivalsPopulaires
           .map(
@@ -95,6 +108,7 @@ class ServiceAccueil {
               resultat.festival,
               nomsRegions,
               nomsCategories,
+              nomsOrganisateurs,
               nombreFavoris: resultat.nombreFavoris,
             ),
           )
@@ -105,10 +119,18 @@ class ServiceAccueil {
     });
   }
 
+  Future<Map<int, String>> _chargerNomsOrganisateurs(
+    Iterable<Festival> festivals,
+  ) {
+    final ids = festivals.map((festival) => festival.idOrganisateur).toSet();
+    return _depotUtilisateur.obtenirNomsParIds(ids);
+  }
+
   List<FestivalAccueil> _enrichirFestivals(
     List<Festival> festivals,
     Map<int, String> nomsRegions,
     Map<int, String> nomsCategories,
+    Map<int, String> nomsOrganisateurs,
   ) {
     return festivals
         .map(
@@ -116,6 +138,7 @@ class ServiceAccueil {
             festival,
             nomsRegions,
             nomsCategories,
+            nomsOrganisateurs,
           ),
         )
         .toList();
@@ -124,13 +147,15 @@ class ServiceAccueil {
   FestivalAccueil _enrichirFestival(
     Festival festival,
     Map<int, String> nomsRegions,
-    Map<int, String> nomsCategories, {
+    Map<int, String> nomsCategories,
+    Map<int, String> nomsOrganisateurs, {
     int nombreFavoris = 0,
   }) {
     return FestivalAccueil(
       festival: festival,
       nomRegion: nomsRegions[festival.idRegion] ?? '',
       nomCategorie: nomsCategories[festival.idCategorie] ?? '',
+      nomOrganisateur: nomsOrganisateurs[festival.idOrganisateur] ?? '',
       nombreFavoris: nombreFavoris,
     );
   }

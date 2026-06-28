@@ -135,6 +135,15 @@ class SectionFestivalVedette extends StatelessWidget {
                         ),
                         maxLines: 1,
                       ),
+                      if (festivalAccueil.nomOrganisateur.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        LigneInfoCompacte(
+                          icone: Icons.person_outline,
+                          texte:
+                              'Organisé par ${festivalAccueil.nomOrganisateur}',
+                          maxLines: 1,
+                        ),
+                      ],
                       const SizedBox(height: 10),
                       Chip(
                         label: Text(festivalAccueil.nomCategorie),

@@ -13,6 +13,8 @@ import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/models/programme.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
 import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
+import 'package:festivalmada/shared/utils/navigation_retour.dart';
+import 'package:festivalmada/shared/widgets/ecran_avec_retour.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class ListeProgrammesView extends StatefulWidget {
@@ -108,13 +110,14 @@ class _ListeProgrammesViewState extends State<ListeProgrammesView> {
   Widget build(BuildContext context) {
     final festival = _festival;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          festival != null
-              ? 'Programme — ${festival.nom}'
-              : 'Programme du festival',
-        ),
+    return EcranAvecRetour(
+      routeSecours: ApplicationRoutes.detailFestival(widget.idFestival),
+      child: Scaffold(
+      appBar: NavigationRetour.appBar(
+        context: context,
+        titre: festival != null
+            ? 'Programme — ${festival.nom}'
+            : 'Programme du festival',
       ),
       floatingActionButton: _peutModifier
           ? FloatingActionButton.extended(
@@ -124,6 +127,7 @@ class _ListeProgrammesViewState extends State<ListeProgrammesView> {
             )
           : null,
       body: _construireCorps(),
+      ),
     );
   }
 

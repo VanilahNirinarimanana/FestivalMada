@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:festivalmada/shared/widgets/barre_recherche.dart';
+import 'package:festivalmada/features/authentification/controllers/controleur_utilisateur.dart';
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_categorie.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_festival.dart';
@@ -37,9 +38,11 @@ class _FestivalListViewState extends State<FestivalListView> {
   final ControleurFestival _controleurFestival = ControleurFestival();
   final ControleurCategorie _controleurCategorie = ControleurCategorie();
   final ControleurRegion _controleurRegion = ControleurRegion();
+  final ControleurUtilisateur _controleurUtilisateur = ControleurUtilisateur();
   final TextEditingController _controleurRecherche = TextEditingController();
 
   bool _chargement = true;
+  bool _premiereActivation = true;
   String? _messageErreur;
   List<Festival> _festivals = [];
   List<Festival> _festivalsSource = [];
@@ -47,6 +50,7 @@ class _FestivalListViewState extends State<FestivalListView> {
   List<Categorie> _categories = [];
   Map<int, String> _nomsRegions = {};
   Map<int, String> _nomsCategories = {};
+  Map<int, String> _nomsOrganisateurs = {};
   String _termeRecherche = '';
   int? _idRegionSelectionnee;
   int? _idCategorieSelectionnee;
@@ -70,6 +74,16 @@ class _FestivalListViewState extends State<FestivalListView> {
   }
 
   @override
+  void activate() {
+    super.activate();
+    if (_premiereActivation) {
+      _premiereActivation = false;
+      return;
+    }
+    _chargerDonnees();
+  }
+
+  @override
   void dispose() {
     _controleurRecherche.dispose();
     super.dispose();
@@ -88,6 +102,10 @@ class _FestivalListViewState extends State<FestivalListView> {
       );
       final categories = await _controleurCategorie.obtenirTous();
       final regions = await _controleurRegion.obtenirTous();
+      final idsOrganisateurs =
+          festivals.map((festival) => festival.idOrganisateur).toSet();
+      final nomsOrganisateurs =
+          await _controleurUtilisateur.obtenirNomsParIds(idsOrganisateurs);
 
       if (!mounted) {
         return;
@@ -105,6 +123,7 @@ class _FestivalListViewState extends State<FestivalListView> {
           for (final categorie in categories)
             if (categorie.id != null) categorie.id!: categorie.nom,
         };
+        _nomsOrganisateurs = nomsOrganisateurs;
       });
       _appliquerFiltresLocaux();
     } catch (erreur) {
@@ -287,10 +306,14 @@ class _FestivalListViewState extends State<FestivalListView> {
                 centrer: true,
                 titre: _filtresActifs
                     ? TextesEtats.rechercheVideTitre
-                    : TextesEtats.festivalVideTitre,
+                    : _estOrganisateur
+                        ? TextesEtats.festivalVideOrganisateurTitre
+                        : TextesEtats.festivalVideTitre,
                 message: _filtresActifs
                     ? TextesEtats.rechercheVideMessage
-                    : TextesEtats.festivalVideMessage,
+                    : _estOrganisateur
+                        ? TextesEtats.festivalVideOrganisateurMessage
+                        : TextesEtats.festivalVideMessage,
                 icone: _filtresActifs
                     ? Icons.search_off_rounded
                     : Icons.celebration_outlined,
@@ -311,11 +334,16 @@ class _FestivalListViewState extends State<FestivalListView> {
                     festival: festival,
                     nomRegion: _nomsRegions[festival.idRegion] ?? '',
                     nomCategorie: _nomsCategories[festival.idCategorie] ?? '',
+                    nomOrganisateur:
+                        _nomsOrganisateurs[festival.idOrganisateur] ?? '',
                     afficherStatut: festival.statut != StatutFestival.valide,
-                    onVoir: () {
-                      context.push(
+                    onVoir: () async {
+                      await context.push(
                         ApplicationRoutes.detailFestival(festival.id!),
                       );
+                      if (mounted) {
+                        await _chargerDonnees();
+                      }
                     },
                   );
                 },

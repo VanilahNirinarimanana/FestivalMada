@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:festivalmada/features/authentification/controllers/controleur_utilisateur.dart';
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/favoris/controllers/controleur_favori.dart';
 import 'package:festivalmada/features/favoris/services/notificateur_favoris.dart';
@@ -34,6 +35,7 @@ class _FavorisViewState extends State<FavorisView> {
   final ControleurFestival _controleurFestival = ControleurFestival();
   final ControleurRegion _controleurRegion = ControleurRegion();
   final ControleurCategorie _controleurCategorie = ControleurCategorie();
+  final ControleurUtilisateur _controleurUtilisateur = ControleurUtilisateur();
 
   bool _chargement = true;
   String? _messageErreur;
@@ -41,6 +43,7 @@ class _FavorisViewState extends State<FavorisView> {
   Map<int, Festival> _festivals = {};
   Map<int, String> _nomsRegions = {};
   Map<int, String> _nomsCategories = {};
+  Map<int, String> _nomsOrganisateurs = {};
 
   @override
   void initState() {
@@ -92,6 +95,11 @@ class _FavorisViewState extends State<FavorisView> {
       final festivals = await _controleurFestival.obtenirTous();
       final regions = await _controleurRegion.obtenirTous();
       final categories = await _controleurCategorie.obtenirTous();
+      final idsOrganisateurs = festivals
+          .map((festival) => festival.idOrganisateur)
+          .toSet();
+      final nomsOrganisateurs =
+          await _controleurUtilisateur.obtenirNomsParIds(idsOrganisateurs);
 
       if (!mounted) {
         return;
@@ -111,6 +119,7 @@ class _FavorisViewState extends State<FavorisView> {
           for (final categorie in categories)
             if (categorie.id != null) categorie.id!: categorie.nom,
         };
+        _nomsOrganisateurs = nomsOrganisateurs;
       });
     } catch (erreur) {
       if (!mounted) {
@@ -178,6 +187,8 @@ class _FavorisViewState extends State<FavorisView> {
                     nomRegion: _nomsRegions[festival.idRegion] ?? '',
                     nomCategorie:
                         _nomsCategories[festival.idCategorie] ?? '',
+                    nomOrganisateur:
+                        _nomsOrganisateurs[festival.idOrganisateur] ?? '',
                     onVoir: () async {
                       await context.push(
                         ApplicationRoutes.detailFestival(festival.id!),

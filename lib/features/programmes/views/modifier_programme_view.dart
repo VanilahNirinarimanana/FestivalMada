@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/programmes/controllers/controleur_programme.dart';
-import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/features/programmes/widgets/formulaire_programme.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/programme.dart';
 import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/utils/navigation_retour.dart';
+import 'package:festivalmada/shared/widgets/ecran_avec_retour.dart';
+import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class ModifierProgrammeView extends StatefulWidget {
@@ -109,8 +110,9 @@ class _ModifierProgrammeViewState extends State<ModifierProgrammeView> {
       }
 
       MessagesFlottants.afficherSucces(context, 'Programme modifié avec succès.');
-      context.go(
-        ApplicationRoutes.detailProgramme(
+      NavigationRetour.retour(
+        context,
+        routeSecours: ApplicationRoutes.detailProgramme(
           widget.idFestival,
           widget.idProgramme,
         ),
@@ -129,11 +131,18 @@ class _ModifierProgrammeViewState extends State<ModifierProgrammeView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Modifier l\'activité'),
+    return EcranAvecRetour(
+      routeSecours: ApplicationRoutes.detailProgramme(
+        widget.idFestival,
+        widget.idProgramme,
+      ),
+      child: Scaffold(
+      appBar: NavigationRetour.appBar(
+        context: context,
+        titre: 'Modifier l\'activité',
       ),
       body: _construireCorps(),
+      ),
     );
   }
 

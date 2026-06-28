@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_categorie.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_festival.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_region.dart';
-import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/features/festivals/widgets/formulaire_festival.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/categorie.dart';
@@ -14,6 +12,9 @@ import 'package:festivalmada/shared/models/region.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
 import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/utils/navigation_retour.dart';
+import 'package:festivalmada/shared/widgets/ecran_avec_retour.dart';
+import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class AjouterFestivalView extends StatefulWidget {
@@ -108,8 +109,7 @@ class _AjouterFestivalViewState extends State<AjouterFestivalView> {
         dateCreation: DateTime.now(),
       );
 
-      final festivalCree =
-          await _controleurFestival.ajouter(festival, idUtilisateur);
+      await _controleurFestival.ajouter(festival, idUtilisateur);
       if (!mounted) {
         return;
       }
@@ -119,11 +119,10 @@ class _AjouterFestivalViewState extends State<AjouterFestivalView> {
         'Festival créé avec succès. Il est en attente de validation par un administrateur.',
       );
 
-      if (festivalCree.id != null) {
-        context.go(ApplicationRoutes.detailFestival(festivalCree.id!));
-      } else {
-        context.go(ApplicationRoutes.festivals);
-      }
+      NavigationRetour.retour(
+        context,
+        routeSecours: ApplicationRoutes.festivals,
+      );
     } on Object catch (erreur) {
       MessagesFlottants.afficherErreur(
         context,
@@ -138,11 +137,15 @@ class _AjouterFestivalViewState extends State<AjouterFestivalView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Ajouter un festival'),
+    return EcranAvecRetour(
+      routeSecours: ApplicationRoutes.festivals,
+      child: Scaffold(
+      appBar: NavigationRetour.appBar(
+        context: context,
+        titre: 'Ajouter un festival',
       ),
       body: _construireCorps(),
+      ),
     );
   }
 

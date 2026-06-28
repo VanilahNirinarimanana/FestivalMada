@@ -13,6 +13,8 @@ import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
 import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/utils/navigation_retour.dart';
+import 'package:festivalmada/shared/widgets/ecran_avec_retour.dart';
 import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 import 'package:festivalmada/shared/widgets/affichage_image_locale.dart';
@@ -160,7 +162,10 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
         return;
       }
       MessagesFlottants.afficherSucces(context, 'Festival supprimé.');
-      context.go(ApplicationRoutes.festivals);
+      NavigationRetour.retour(
+        context,
+        routeSecours: ApplicationRoutes.festivals,
+      );
     } on Object catch (erreur) {
       MessagesFlottants.afficherErreur(
         context,
@@ -179,9 +184,12 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
     final colorScheme = theme.colorScheme;
     final festival = _festival;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Détail du festival'),
+    return EcranAvecRetour(
+      routeSecours: ApplicationRoutes.festivals,
+      child: Scaffold(
+      appBar: NavigationRetour.appBar(
+        context: context,
+        titre: 'Détail du festival',
         actions: [
           if (widget.etatAuthentification.utilisateur?.id != null &&
               festival != null)
@@ -232,6 +240,7 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
               ),
             )
           : null,
+      ),
     );
   }
 

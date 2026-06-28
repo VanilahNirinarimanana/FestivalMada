@@ -13,6 +13,7 @@ class CarteFestival extends StatelessWidget {
     required this.festival,
     required this.nomRegion,
     required this.nomCategorie,
+    this.nomOrganisateur = '',
     this.afficherStatut = false,
     this.onVoir,
   });
@@ -20,6 +21,7 @@ class CarteFestival extends StatelessWidget {
   final Festival festival;
   final String nomRegion;
   final String nomCategorie;
+  final String nomOrganisateur;
   final bool afficherStatut;
   final VoidCallback? onVoir;
 
@@ -64,7 +66,16 @@ class CarteFestival extends StatelessWidget {
                     festival.dateFin,
                   ),
                   maxLines: 1,
-                ),                const SizedBox(height: 12),
+                ),
+                if (nomOrganisateur.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  LigneInfoCompacte(
+                    icone: Icons.person_outline,
+                    texte: 'Organisé par $nomOrganisateur',
+                    maxLines: 1,
+                  ),
+                ],
+                const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,

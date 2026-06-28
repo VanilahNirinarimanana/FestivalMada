@@ -57,4 +57,22 @@ class DepotUtilisateur {
     final resultats = await _base.query(_nomTable);
     return resultats.map(Utilisateur.fromMap).toList();
   }
+
+  Future<Map<int, String>> obtenirNomsParIds(Set<int> ids) async {
+    if (ids.isEmpty) {
+      return {};
+    }
+
+    final idListe = ids.toList(growable: false);
+    final placeholders = List.filled(idListe.length, '?').join(', ');
+    final resultats = await _base.rawQuery(
+      'SELECT id, prenom, nom FROM $_nomTable WHERE id IN ($placeholders)',
+      idListe,
+    );
+
+    return {
+      for (final ligne in resultats)
+        ligne['id'] as int: '${ligne['prenom']} ${ligne['nom']}'.trim(),
+    };
+  }
 }

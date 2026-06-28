@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_categorie.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_festival.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_region.dart';
-import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/features/festivals/widgets/formulaire_festival.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/categorie.dart';
@@ -13,6 +11,9 @@ import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/models/region.dart';
 import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/utils/navigation_retour.dart';
+import 'package:festivalmada/shared/widgets/ecran_avec_retour.dart';
+import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class ModifierFestivalView extends StatefulWidget {
@@ -125,7 +126,10 @@ class _ModifierFestivalViewState extends State<ModifierFestivalView> {
       }
 
       MessagesFlottants.afficherSucces(context, 'Festival modifié avec succès.');
-      context.go(ApplicationRoutes.detailFestival(widget.idFestival));
+      NavigationRetour.retour(
+        context,
+        routeSecours: ApplicationRoutes.detailFestival(widget.idFestival),
+      );
     } on Object catch (erreur) {
       MessagesFlottants.afficherErreur(
         context,
@@ -140,11 +144,15 @@ class _ModifierFestivalViewState extends State<ModifierFestivalView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Modifier le festival'),
+    return EcranAvecRetour(
+      routeSecours: ApplicationRoutes.detailFestival(widget.idFestival),
+      child: Scaffold(
+      appBar: NavigationRetour.appBar(
+        context: context,
+        titre: 'Modifier le festival',
       ),
       body: _construireCorps(),
+      ),
     );
   }
 

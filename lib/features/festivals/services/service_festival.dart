@@ -128,37 +128,21 @@ class ServiceFestival {
     int? idUtilisateurCourant,
   }) {
     return GestionErreurs.executer(() async {
-      final festivalsValides = await _depotFestival.listerAvecFiltres(
-        statut: StatutFestival.valide,
+      int? idOrganisateurCatalogue;
+
+      if (idUtilisateurCourant != null) {
+        final utilisateur =
+            await _depotUtilisateur.obtenirParId(idUtilisateurCourant);
+        if (utilisateur != null &&
+            (utilisateur.role == RoleUtilisateur.organisateur ||
+                utilisateur.role == RoleUtilisateur.administrateur)) {
+          idOrganisateurCatalogue = idUtilisateurCourant;
+        }
+      }
+
+      return _depotFestival.listerCatalogue(
+        idOrganisateur: idOrganisateurCatalogue,
       );
-
-      if (idUtilisateurCourant == null) {
-        return festivalsValides;
-      }
-
-      final utilisateur =
-          await _depotUtilisateur.obtenirParId(idUtilisateurCourant);
-      if (utilisateur == null) {
-        return festivalsValides;
-      }
-
-      final peutVoirSesFestivals =
-          utilisateur.role == RoleUtilisateur.organisateur ||
-              utilisateur.role == RoleUtilisateur.administrateur;
-      if (!peutVoirSesFestivals) {
-        return festivalsValides;
-      }
-
-      final festivalsNonValides = await _depotFestival
-          .listerNonValidesParOrganisateur(idUtilisateurCourant);
-      final idsValides = festivalsValides.map((f) => f.id).toSet();
-      final festivalsPersonnels = festivalsNonValides
-          .where((festival) => !idsValides.contains(festival.id))
-          .toList();
-
-      final catalogue = [...festivalsPersonnels, ...festivalsValides];
-      catalogue.sort((a, b) => a.dateDebut.compareTo(b.dateDebut));
-      return catalogue;
     });
   }
 

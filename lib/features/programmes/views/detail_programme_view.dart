@@ -4,8 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/festivals/controllers/controleur_festival.dart';
 import 'package:festivalmada/features/programmes/controllers/controleur_programme.dart';
-import 'package:festivalmada/shared/widgets/etat_erreur.dart';
-import 'package:festivalmada/shared/widgets/ligne_detail.dart';
 import 'package:festivalmada/features/programmes/widgets/utilitaires_programme.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/festival.dart';
@@ -13,7 +11,11 @@ import 'package:festivalmada/shared/models/programme.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
 import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/utils/navigation_retour.dart';
+import 'package:festivalmada/shared/widgets/ecran_avec_retour.dart';
+import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
+import 'package:festivalmada/shared/widgets/ligne_detail.dart';
 
 class DetailProgrammeView extends StatefulWidget {
   const DetailProgrammeView({
@@ -144,7 +146,10 @@ class _DetailProgrammeViewState extends State<DetailProgrammeView> {
         return;
       }
       MessagesFlottants.afficherSucces(context, 'Activité supprimée.');
-      context.go(ApplicationRoutes.listeProgrammes(widget.idFestival));
+      NavigationRetour.retour(
+        context,
+        routeSecours: ApplicationRoutes.listeProgrammes(widget.idFestival),
+      );
     } on Object catch (erreur) {
       MessagesFlottants.afficherErreur(
         context,
@@ -163,9 +168,12 @@ class _DetailProgrammeViewState extends State<DetailProgrammeView> {
     final colorScheme = theme.colorScheme;
     final programme = _programme;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Détail de l\'activité'),
+    return EcranAvecRetour(
+      routeSecours: ApplicationRoutes.listeProgrammes(widget.idFestival),
+      child: Scaffold(
+      appBar: NavigationRetour.appBar(
+        context: context,
+        titre: 'Détail de l\'activité',
         actions: [
           if (_peutModifier && programme != null)
             IconButton(
@@ -206,6 +214,7 @@ class _DetailProgrammeViewState extends State<DetailProgrammeView> {
               ),
             )
           : null,
+      ),
     );
   }
 

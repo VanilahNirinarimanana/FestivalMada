@@ -6,12 +6,14 @@ class FestivalAccueil {
     required this.festival,
     required this.nomRegion,
     required this.nomCategorie,
+    this.nomOrganisateur = '',
     this.nombreFavoris = 0,
   });
 
   final Festival festival;
   final String nomRegion;
   final String nomCategorie;
+  final String nomOrganisateur;
   final int nombreFavoris;
 }
 
