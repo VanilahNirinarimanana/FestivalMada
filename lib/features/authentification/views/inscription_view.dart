@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/authentification/widgets/carte_formulaire_auth.dart';
+import 'package:festivalmada/main.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
 import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
@@ -38,6 +39,7 @@ class _InscriptionViewState extends State<InscriptionView> {
   bool _motDePasseVisible = false;
   bool _confirmationVisible = false;
   bool _chargement = false;
+  RoleUtilisateur _roleSelectionne = RoleUtilisateur.visiteur;
 
   @override
   void dispose() {
@@ -73,11 +75,20 @@ class _InscriptionViewState extends State<InscriptionView> {
         email: _controleurEmail.text,
         motDePasse: _controleurMotDePasse.text,
         confirmationMotDePasse: _controleurConfirmation.text,
-        role: RoleUtilisateur.visiteur,
+        role: _roleSelectionne,
       );
       widget.etatAuthentification.definirUtilisateurConnecte(utilisateur);
+      if (utilisateur.id != null) {
+        await etatNotificationsApplication.initialiser(utilisateur.id!);
+      }
       if (!mounted) {
         return;
+      }
+      if (utilisateur.aDemandeOrganisateurEnAttente) {
+        MessagesFlottants.afficherSucces(
+          context,
+          'Compte créé. Votre demande organisateur est en attente de validation.',
+        );
       }
       context.go(ApplicationRoutes.accueil);
     } on Object catch (erreur) {
@@ -264,6 +275,33 @@ class _InscriptionViewState extends State<InscriptionView> {
                               }
                               return null;
                             },
+                          ),
+                          const SizedBox(height: 16),
+                          DropdownButtonFormField<RoleUtilisateur>(
+                            initialValue: _roleSelectionne,
+                            decoration: const InputDecoration(
+                              labelText: 'Rôle',
+                              prefixIcon: Icon(Icons.work_outline),
+                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: RoleUtilisateur.visiteur,
+                                child: Text('Visiteur'),
+                              ),
+                              DropdownMenuItem(
+                                value: RoleUtilisateur.organisateur,
+                                child: Text('Organisateur'),
+                              ),
+                            ],
+                            onChanged: _chargement
+                                ? null
+                                : (role) {
+                                    if (role != null) {
+                                      setState(() {
+                                        _roleSelectionne = role;
+                                      });
+                                    }
+                                  },
                           ),
                           const SizedBox(height: 24),
                           FilledButton(

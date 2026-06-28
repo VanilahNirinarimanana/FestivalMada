@@ -12,6 +12,7 @@ import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/shared/widgets/etat_vide.dart';
 import 'package:festivalmada/features/festivals/widgets/filtre_categorie_festival.dart';
 import 'package:festivalmada/features/festivals/widgets/filtre_region_festival.dart';
+import 'package:festivalmada/features/notifications/widgets/bouton_notifications.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/models/categorie.dart';
 import 'package:festivalmada/shared/models/festival.dart';
@@ -56,9 +57,8 @@ class _FestivalListViewState extends State<FestivalListView> {
   int? _idCategorieSelectionnee;
 
   bool get _estOrganisateur {
-    final role = widget.etatAuthentification.utilisateur?.role;
-    return role == RoleUtilisateur.organisateur ||
-        role == RoleUtilisateur.administrateur;
+    return widget.etatAuthentification.utilisateur?.estOrganisateurEffectif ??
+        false;
   }
 
   bool get _filtresActifs => FiltreCollection.filtresActifs(
@@ -168,6 +168,10 @@ class _FestivalListViewState extends State<FestivalListView> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Festivals'),
+        actions: const [
+          BoutonNotifications(),
+          SizedBox(width: 8),
+        ],
       ),
       floatingActionButton: _estOrganisateur
           ? FloatingActionButton.extended(

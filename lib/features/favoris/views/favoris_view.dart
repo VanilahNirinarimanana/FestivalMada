@@ -5,6 +5,7 @@ import 'package:festivalmada/features/authentification/controllers/controleur_ut
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/favoris/controllers/controleur_favori.dart';
 import 'package:festivalmada/features/favoris/services/notificateur_favoris.dart';
+import 'package:festivalmada/features/notifications/widgets/bouton_notifications.dart';
 import 'package:festivalmada/features/favoris/widgets/bouton_favori_anime.dart';
 import 'package:festivalmada/features/favoris/widgets/etat_vide_favori.dart';
 import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
@@ -140,6 +141,10 @@ class _FavorisViewState extends State<FavorisView> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Favoris'),
+        actions: const [
+          BoutonNotifications(),
+          SizedBox(width: 8),
+        ],
       ),
       body: _construireCorps(),
     );

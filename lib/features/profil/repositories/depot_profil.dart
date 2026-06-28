@@ -153,6 +153,18 @@ class DepotProfil {
     return resultats.map(Festival.fromMap).toList();
   }
 
+  Future<Festival?> obtenirFestivalParId(int idFestival) async {
+    final resultats = await _base.query(
+      _tableFestival,
+      where: 'id = ?',
+      whereArgs: [idFestival],
+    );
+    if (resultats.isEmpty) {
+      return null;
+    }
+    return Festival.fromMap(resultats.first);
+  }
+
   Future<List<Festival>> listerFestivalsOrganisateur(int idOrganisateur) async {
     final resultats = await _base.query(
       _tableFestival,
@@ -166,15 +178,39 @@ class DepotProfil {
   Future<void> mettreAJourStatutFestival({
     required int idFestival,
     required StatutFestival statut,
+    String? motifRefus,
   }) async {
     await _base.update(
       _tableFestival,
       {
         'statut': statut.valeur,
         'date_modification': DateTime.now().toIso8601String(),
+        'motif_refus': motifRefus,
       },
       where: 'id = ?',
       whereArgs: [idFestival],
     );
+  }
+
+  Future<List<Utilisateur>> listerDemandesOrganisateur() async {
+    final resultats = await _base.query(
+      _tableUtilisateur,
+      where: 'role_demande = ?',
+      whereArgs: [RoleUtilisateur.organisateur.valeur],
+      orderBy: 'date_creation DESC',
+    );
+    return resultats.map(Utilisateur.fromMap).toList();
+  }
+
+  Future<int> compterDemandesOrganisateurEnAttente() async {
+    final resultat = await _base.rawQuery(
+      '''
+      SELECT COUNT(*) AS total
+      FROM $_tableUtilisateur
+      WHERE statut_demande_organisateur = ?
+      ''',
+      [StatutDemandeOrganisateur.enAttente.valeur],
+    );
+    return Sqflite.firstIntValue(resultat) ?? 0;
   }
 }

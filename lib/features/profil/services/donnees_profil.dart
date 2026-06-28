@@ -9,6 +9,7 @@ class StatistiquesProfil {
     this.nombreUtilisateurs = 0,
     this.nombreFestivalsAValider = 0,
     this.nombreFestivalsTotal = 0,
+    this.nombreDemandesOrganisateurEnAttente = 0,
   });
 
   final int nombreFavoris;
@@ -18,6 +19,7 @@ class StatistiquesProfil {
   final int nombreUtilisateurs;
   final int nombreFestivalsAValider;
   final int nombreFestivalsTotal;
+  final int nombreDemandesOrganisateurEnAttente;
 }
 
 class DonneesProfil {

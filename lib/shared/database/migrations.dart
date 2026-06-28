@@ -200,7 +200,42 @@ class Migrations {
         await insererDonneesReferencesSiAbsentes(db);
       case 2:
         await _ajouterPhotoProfilUtilisateur(db);
+      case 3:
+        await _ajouterDemandesOrganisateur(db);
+        await _ajouterMotifRefusFestival(db);
+        await _creerTableNotification(db);
     }
+  }
+
+  static Future<void> _ajouterDemandesOrganisateur(Database db) async {
+    await db.execute(
+      'ALTER TABLE utilisateur ADD COLUMN role_demande TEXT',
+    );
+    await db.execute(
+      'ALTER TABLE utilisateur ADD COLUMN statut_demande_organisateur TEXT',
+    );
+  }
+
+  static Future<void> _ajouterMotifRefusFestival(Database db) async {
+    await db.execute(
+      'ALTER TABLE festival ADD COLUMN motif_refus TEXT',
+    );
+  }
+
+  static Future<void> _creerTableNotification(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS notification (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id_utilisateur INTEGER NOT NULL,
+        type TEXT NOT NULL,
+        titre TEXT NOT NULL,
+        message TEXT NOT NULL,
+        lu INTEGER NOT NULL DEFAULT 0,
+        date_creation TEXT NOT NULL,
+        id_reference INTEGER,
+        FOREIGN KEY (id_utilisateur) REFERENCES utilisateur (id)
+      )
+    ''');
   }
 
   static Future<void> _ajouterPhotoProfilUtilisateur(Database db) async {
@@ -216,6 +251,7 @@ class Migrations {
     await _creerTableFestival(db);
     await _creerTableProgramme(db);
     await _creerTableFavori(db);
+    await _creerTableNotification(db);
   }
 
   static Future<void> _creerTableUtilisateur(Database db) async {
@@ -228,7 +264,9 @@ class Migrations {
         mot_de_passe TEXT NOT NULL,
         role TEXT NOT NULL,
         date_creation TEXT NOT NULL,
-        photo_profil TEXT
+        photo_profil TEXT,
+        role_demande TEXT,
+        statut_demande_organisateur TEXT
       )
     ''');
   }
@@ -269,6 +307,7 @@ class Migrations {
         id_organisateur INTEGER NOT NULL,
         date_creation TEXT NOT NULL,
         date_modification TEXT,
+        motif_refus TEXT,
         FOREIGN KEY (id_region) REFERENCES region (id),
         FOREIGN KEY (id_categorie) REFERENCES categorie (id),
         FOREIGN KEY (id_organisateur) REFERENCES utilisateur (id)

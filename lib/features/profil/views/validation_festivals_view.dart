@@ -94,13 +94,28 @@ class _ValidationFestivalsViewState extends State<ValidationFestivalsView> {
       return;
     }
 
+    final controleurMotif = TextEditingController();
     final confirmer = await showDialog<bool>(
       context: context,
       builder: (context) {
         return AlertDialog(
           title: const Text('Refuser le festival'),
-          content: Text(
-            'Voulez-vous refuser « ${festival.nom} » ?',
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Voulez-vous refuser « ${festival.nom} » ?'),
+              const SizedBox(height: 16),
+              TextField(
+                controller: controleurMotif,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: 'Motif de refus (optionnel)',
+                  hintText: 'Expliquez la raison du refus...',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
           ),
           actions: [
             TextButton(
@@ -116,6 +131,9 @@ class _ValidationFestivalsViewState extends State<ValidationFestivalsView> {
       },
     );
 
+    final motifRefus = controleurMotif.text;
+    controleurMotif.dispose();
+
     if (confirmer != true || !mounted) {
       return;
     }
@@ -125,6 +143,7 @@ class _ValidationFestivalsViewState extends State<ValidationFestivalsView> {
         idFestival: festival.id!,
         idUtilisateurCourant:
             etatAuthentificationApplication.utilisateur!.id!,
+        motifRefus: motifRefus,
       );
       if (mounted) {
         MessagesFlottants.afficherSucces(

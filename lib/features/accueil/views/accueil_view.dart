@@ -16,6 +16,7 @@ import 'package:festivalmada/features/accueil/widgets/section_festival_vedette.d
 import 'package:festivalmada/features/accueil/widgets/section_festivals_a_venir.dart';
 import 'package:festivalmada/features/accueil/widgets/section_festivals_populaires.dart';
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
+import 'package:festivalmada/features/notifications/widgets/bouton_notifications.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
@@ -128,6 +129,10 @@ class _AccueilViewState extends State<AccueilView> {
         toolbarHeight: 88,
         title: const EnTeteAccueil(),
         titleSpacing: 16,
+        actions: const [
+          BoutonNotifications(),
+          SizedBox(width: 8),
+        ],
       ),
       body: _construireCorps(),
     );

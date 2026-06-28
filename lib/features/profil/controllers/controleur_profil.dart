@@ -114,9 +114,39 @@ class ControleurProfil {
   Future<void> refuserFestival({
     required int idFestival,
     required int idUtilisateurCourant,
+    String? motifRefus,
   }) {
     return _serviceProfil.refuserFestival(
       idFestival: idFestival,
+      idUtilisateurCourant: idUtilisateurCourant,
+      motifRefus: motifRefus,
+    );
+  }
+
+  Future<List<Utilisateur>> listerDemandesOrganisateur({
+    required int idUtilisateurCourant,
+  }) {
+    return _serviceProfil.listerDemandesOrganisateur(
+      idUtilisateurCourant: idUtilisateurCourant,
+    );
+  }
+
+  Future<Utilisateur> approuverDemandeOrganisateur({
+    required int idUtilisateur,
+    required int idUtilisateurCourant,
+  }) {
+    return _serviceProfil.approuverDemandeOrganisateur(
+      idUtilisateur: idUtilisateur,
+      idUtilisateurCourant: idUtilisateurCourant,
+    );
+  }
+
+  Future<Utilisateur> refuserDemandeOrganisateur({
+    required int idUtilisateur,
+    required int idUtilisateurCourant,
+  }) {
+    return _serviceProfil.refuserDemandeOrganisateur(
+      idUtilisateur: idUtilisateur,
       idUtilisateurCourant: idUtilisateurCourant,
     );
   }

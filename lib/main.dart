@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
+import 'package:festivalmada/features/notifications/services/etat_notifications.dart';
 import 'package:festivalmada/features/parametres/services/etat_parametres.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/database/service_base_donnees.dart';
@@ -10,6 +11,7 @@ import 'package:festivalmada/shared/theme/application_theme.dart';
 
 EtatAuthentification etatAuthentificationApplication = EtatAuthentification();
 EtatParametres etatParametresApplication = EtatParametres();
+EtatNotifications etatNotificationsApplication = EtatNotifications();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,6 +23,10 @@ Future<void> main() async {
 Future<void> _initialiserApplication() async {
   await etatAuthentificationApplication.initialiser();
   await etatParametresApplication.initialiser();
+  final utilisateur = etatAuthentificationApplication.utilisateur;
+  if (utilisateur?.id != null) {
+    await etatNotificationsApplication.initialiser(utilisateur!.id!);
+  }
 }
 
 class ApplicationFestivalMada extends StatefulWidget {
@@ -57,7 +63,10 @@ class _ApplicationFestivalMadaState extends State<ApplicationFestivalMada> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: etatParametresApplication,
+      listenable: Listenable.merge([
+        etatParametresApplication,
+        etatNotificationsApplication,
+      ]),
       builder: (context, _) {
         return MaterialApp.router(
           title: 'FestivalMada',

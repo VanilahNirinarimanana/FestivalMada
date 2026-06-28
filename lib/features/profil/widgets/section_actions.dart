@@ -34,7 +34,7 @@ class SectionActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final role = donnees.utilisateur.role;
+    final utilisateur = donnees.utilisateur;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,8 +45,7 @@ class SectionActions extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-        if (role == RoleUtilisateur.organisateur ||
-            role == RoleUtilisateur.administrateur) ...[
+        if (utilisateur.estOrganisateurEffectif) ...[
           const SizedBox(height: 12),
           _GrilleStatistiques(donnees: donnees),
         ],

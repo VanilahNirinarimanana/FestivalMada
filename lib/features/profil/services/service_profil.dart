@@ -1,4 +1,6 @@
 import 'package:festivalmada/features/authentification/services/securite_mot_de_passe.dart';
+import 'package:festivalmada/features/notifications/repositories/depot_notification.dart';
+import 'package:festivalmada/features/notifications/services/service_notification.dart';
 import 'package:festivalmada/features/profil/repositories/depot_profil.dart';
 import 'package:festivalmada/features/profil/services/donnees_profil.dart';
 import 'package:festivalmada/shared/models/festival.dart';
@@ -9,10 +11,17 @@ import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/validation_champs.dart';
 
 class ServiceProfil {
-  ServiceProfil({DepotProfil? depotProfil})
-      : _depotProfil = depotProfil ?? DepotProfil();
+  ServiceProfil({
+    DepotProfil? depotProfil,
+    ServiceNotification? serviceNotification,
+    DepotNotification? depotNotification,
+  })  : _depotProfil = depotProfil ?? DepotProfil(),
+        _serviceNotification = serviceNotification ?? ServiceNotification(),
+        _depotNotification = depotNotification ?? DepotNotification();
 
   final DepotProfil _depotProfil;
+  final ServiceNotification _serviceNotification;
+  final DepotNotification _depotNotification;
 
   Future<DonneesProfil> obtenirProfil({
     required int idUtilisateur,
@@ -56,7 +65,11 @@ class ServiceProfil {
         email: emailNormalise,
       );
 
-      return _depotProfil.modifier(utilisateurModifie);
+      final resultat = await _depotProfil.modifier(utilisateurModifie);
+      await _serviceNotification.notifierProfilModifie(
+        idUtilisateur: idUtilisateur,
+      );
+      return resultat;
     });
   }
 
@@ -127,7 +140,11 @@ class ServiceProfil {
         motDePasse: SecuriteMotDePasse.hasher(nouveauMotDePasse),
       );
 
-      return _depotProfil.modifier(utilisateurModifie);
+      final resultat = await _depotProfil.modifier(utilisateurModifie);
+      await _serviceNotification.notifierMotDePasseChange(
+        idUtilisateur: idUtilisateur,
+      );
+      return resultat;
     });
   }
 
@@ -159,6 +176,10 @@ class ServiceProfil {
       }
 
       await _depotProfil.supprimerFavorisUtilisateur(idUtilisateur);
+      await _serviceNotification.notifierCompteSupprime(
+        idUtilisateur: idUtilisateur,
+      );
+      await _depotNotification.supprimerParUtilisateur(idUtilisateur);
       await _depotProfil.supprimer(idUtilisateur);
     });
   }
@@ -199,15 +220,85 @@ class ServiceProfil {
     });
   }
 
+  Future<List<Utilisateur>> listerDemandesOrganisateur({
+    required int idUtilisateurCourant,
+  }) {
+    return GestionErreurs.executer(() async {
+      await _verifierAdministrateur(idUtilisateurCourant);
+      return _depotProfil.listerDemandesOrganisateur();
+    });
+  }
+
+  Future<Utilisateur> approuverDemandeOrganisateur({
+    required int idUtilisateur,
+    required int idUtilisateurCourant,
+  }) {
+    return GestionErreurs.executer(() async {
+      await _verifierAdministrateur(idUtilisateurCourant);
+      final utilisateur = await _obtenirUtilisateurOuErreur(idUtilisateur);
+
+      if (utilisateur.statutDemandeOrganisateur !=
+          StatutDemandeOrganisateur.enAttente) {
+        throw ArgumentError('Cette demande n\'est plus en attente.');
+      }
+
+      final utilisateurApprouve = utilisateur.copyWith(
+        role: RoleUtilisateur.organisateur,
+        statutDemandeOrganisateur: StatutDemandeOrganisateur.accepte,
+      );
+
+      final resultat = await _depotProfil.modifier(utilisateurApprouve);
+      await _serviceNotification.notifierDemandeOrganisateurApprouvee(
+        idUtilisateur: idUtilisateur,
+      );
+      return resultat;
+    });
+  }
+
+  Future<Utilisateur> refuserDemandeOrganisateur({
+    required int idUtilisateur,
+    required int idUtilisateurCourant,
+  }) {
+    return GestionErreurs.executer(() async {
+      await _verifierAdministrateur(idUtilisateurCourant);
+      final utilisateur = await _obtenirUtilisateurOuErreur(idUtilisateur);
+
+      if (utilisateur.statutDemandeOrganisateur !=
+          StatutDemandeOrganisateur.enAttente) {
+        throw ArgumentError('Cette demande n\'est plus en attente.');
+      }
+
+      final utilisateurRefuse = utilisateur.copyWith(
+        roleDemande: null,
+        statutDemandeOrganisateur: StatutDemandeOrganisateur.refuse,
+      );
+
+      final resultat = await _depotProfil.modifier(utilisateurRefuse);
+      await _serviceNotification.notifierDemandeOrganisateurRefusee(
+        idUtilisateur: idUtilisateur,
+      );
+      return resultat;
+    });
+  }
+
   Future<void> validerFestival({
     required int idFestival,
     required int idUtilisateurCourant,
   }) {
     return GestionErreurs.executer(() async {
       await _verifierAdministrateur(idUtilisateurCourant);
-      return _depotProfil.mettreAJourStatutFestival(
+      final festival = await _obtenirFestivalOuErreur(idFestival);
+
+      await _depotProfil.mettreAJourStatutFestival(
         idFestival: idFestival,
         statut: StatutFestival.valide,
+        motifRefus: null,
+      );
+
+      await _serviceNotification.notifierFestivalApprouve(
+        idOrganisateur: festival.idOrganisateur,
+        nomFestival: festival.nom,
+        idFestival: idFestival,
       );
     });
   }
@@ -215,14 +306,34 @@ class ServiceProfil {
   Future<void> refuserFestival({
     required int idFestival,
     required int idUtilisateurCourant,
+    String? motifRefus,
   }) {
     return GestionErreurs.executer(() async {
       await _verifierAdministrateur(idUtilisateurCourant);
-      return _depotProfil.mettreAJourStatutFestival(
+      final festival = await _obtenirFestivalOuErreur(idFestival);
+      final motifNormalise = motifRefus?.trim();
+
+      await _depotProfil.mettreAJourStatutFestival(
         idFestival: idFestival,
         statut: StatutFestival.refuse,
+        motifRefus: motifNormalise?.isEmpty == true ? null : motifNormalise,
+      );
+
+      await _serviceNotification.notifierFestivalRefuse(
+        idOrganisateur: festival.idOrganisateur,
+        nomFestival: festival.nom,
+        idFestival: idFestival,
+        motifRefus: motifNormalise,
       );
     });
+  }
+
+  Future<Festival> _obtenirFestivalOuErreur(int idFestival) async {
+    final festival = await _depotProfil.obtenirFestivalParId(idFestival);
+    if (festival == null) {
+      throw ArgumentError('Festival introuvable.');
+    }
+    return festival;
   }
 
   Future<DonneesProfil> _construireDonneesProfil(int idUtilisateur) async {
@@ -286,6 +397,8 @@ class ServiceProfil {
         final nombreFestivalsAValider =
             await _depotProfil.compterFestivalsEnAttente();
         final nombreFestivalsTotal = await _depotProfil.compterFestivalsTotal();
+        final nombreDemandesOrganisateurEnAttente =
+            await _depotProfil.compterDemandesOrganisateurEnAttente();
 
         statistiques = StatistiquesProfil(
           nombreFavoris: nombreFavoris,
@@ -295,6 +408,8 @@ class ServiceProfil {
           nombreUtilisateurs: nombreUtilisateurs,
           nombreFestivalsAValider: nombreFestivalsAValider,
           nombreFestivalsTotal: nombreFestivalsTotal,
+          nombreDemandesOrganisateurEnAttente:
+              nombreDemandesOrganisateurEnAttente,
         );
       }
 

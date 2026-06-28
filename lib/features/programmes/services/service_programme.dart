@@ -1,5 +1,6 @@
 import 'package:festivalmada/features/authentification/repositories/depot_utilisateur.dart';
 import 'package:festivalmada/features/festivals/repositories/depot_festival.dart';
+import 'package:festivalmada/features/notifications/services/service_notification.dart';
 import 'package:festivalmada/features/programmes/repositories/depot_programme.dart';
 import 'package:festivalmada/shared/models/programme.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
@@ -11,13 +12,16 @@ class ServiceProgramme {
     DepotProgramme? depotProgramme,
     DepotFestival? depotFestival,
     DepotUtilisateur? depotUtilisateur,
+    ServiceNotification? serviceNotification,
   })  : _depotProgramme = depotProgramme ?? DepotProgramme(),
         _depotFestival = depotFestival ?? DepotFestival(),
-        _depotUtilisateur = depotUtilisateur ?? DepotUtilisateur();
+        _depotUtilisateur = depotUtilisateur ?? DepotUtilisateur(),
+        _serviceNotification = serviceNotification ?? ServiceNotification();
 
   final DepotProgramme _depotProgramme;
   final DepotFestival _depotFestival;
   final DepotUtilisateur _depotUtilisateur;
+  final ServiceNotification _serviceNotification;
 
   Future<Programme> ajouter(
     Programme programme,
@@ -33,7 +37,13 @@ class ServiceProgramme {
         idUtilisateurCourant: idUtilisateurCourant,
       );
       await _verifierChevauchement(programmeNormalise);
-      return _depotProgramme.ajouter(programmeNormalise);
+      final programmeCree = await _depotProgramme.ajouter(programmeNormalise);
+      await _notifierProgramme(
+        programme: programmeCree,
+        idFestival: programmeNormalise.idFestival,
+        estModification: false,
+      );
+      return programmeCree;
     });
   }
 
@@ -63,7 +73,13 @@ class ServiceProgramme {
         idExclure: programmeNormalise.id,
       );
 
-      return _depotProgramme.modifier(programmeNormalise);
+      final resultat = await _depotProgramme.modifier(programmeNormalise);
+      await _notifierProgramme(
+        programme: resultat,
+        idFestival: programmeExistant.idFestival,
+        estModification: true,
+      );
+      return resultat;
     });
   }
 
@@ -79,7 +95,15 @@ class ServiceProgramme {
         idUtilisateurCourant: idUtilisateurCourant,
       );
 
+      final festival = await _depotFestival.obtenirParId(programme.idFestival);
       await _depotProgramme.supprimer(id);
+      if (festival != null) {
+        await _serviceNotification.notifierProgrammeSupprime(
+          idOrganisateur: festival.idOrganisateur,
+          titreProgramme: programme.titre,
+          nomFestival: festival.nom,
+        );
+      }
     });
   }
 
@@ -201,5 +225,33 @@ class ServiceProgramme {
   String _formaterHeure(DateTime date) {
     return '${date.hour.toString().padLeft(2, '0')}:'
         '${date.minute.toString().padLeft(2, '0')}';
+  }
+
+  Future<void> _notifierProgramme({
+    required Programme programme,
+    required int idFestival,
+    required bool estModification,
+  }) async {
+    final festival = await _depotFestival.obtenirParId(idFestival);
+    if (festival == null || programme.id == null) {
+      return;
+    }
+
+    if (estModification) {
+      await _serviceNotification.notifierProgrammeModifie(
+        idOrganisateur: festival.idOrganisateur,
+        titreProgramme: programme.titre,
+        nomFestival: festival.nom,
+        idProgramme: programme.id!,
+      );
+      return;
+    }
+
+    await _serviceNotification.notifierProgrammeAjoute(
+      idOrganisateur: festival.idOrganisateur,
+      titreProgramme: programme.titre,
+      nomFestival: festival.nom,
+      idProgramme: programme.id!,
+    );
   }
 }

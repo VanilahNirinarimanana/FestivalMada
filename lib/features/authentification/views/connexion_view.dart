@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
 import 'package:festivalmada/features/authentification/widgets/carte_formulaire_auth.dart';
+import 'package:festivalmada/main.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
@@ -57,6 +58,9 @@ class _ConnexionViewState extends State<ConnexionView> {
         motDePasse: _controleurMotDePasse.text,
       );
       widget.etatAuthentification.definirUtilisateurConnecte(utilisateur);
+      if (utilisateur.id != null) {
+        await etatNotificationsApplication.initialiser(utilisateur.id!);
+      }
       if (!mounted) {
         return;
       }

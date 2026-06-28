@@ -15,6 +15,19 @@ class UtilitairesProfil {
     }
   }
 
+  static String libelleStatutDemandeOrganisateur(
+    StatutDemandeOrganisateur statut,
+  ) {
+    switch (statut) {
+      case StatutDemandeOrganisateur.enAttente:
+        return 'En attente';
+      case StatutDemandeOrganisateur.accepte:
+        return 'Accepté';
+      case StatutDemandeOrganisateur.refuse:
+        return 'Refusé';
+    }
+  }
+
   static String formaterDate(DateTime date) => FormatageDates.formaterDate(date);
 
   static String initiales(String prenom, String nom) {

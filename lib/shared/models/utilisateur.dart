@@ -10,6 +10,8 @@ class Utilisateur {
     required this.role,
     required this.dateCreation,
     this.photoProfil,
+    this.roleDemande,
+    this.statutDemandeOrganisateur,
   });
 
   static const Object _sentinelle = Object();
@@ -22,6 +24,15 @@ class Utilisateur {
   final RoleUtilisateur role;
   final DateTime dateCreation;
   final String? photoProfil;
+  final RoleUtilisateur? roleDemande;
+  final StatutDemandeOrganisateur? statutDemandeOrganisateur;
+
+  bool get estOrganisateurEffectif =>
+      role == RoleUtilisateur.organisateur ||
+      role == RoleUtilisateur.administrateur;
+
+  bool get aDemandeOrganisateurEnAttente =>
+      statutDemandeOrganisateur == StatutDemandeOrganisateur.enAttente;
 
   Utilisateur copyWith({
     int? id,
@@ -32,6 +43,8 @@ class Utilisateur {
     RoleUtilisateur? role,
     DateTime? dateCreation,
     Object? photoProfil = _sentinelle,
+    Object? roleDemande = _sentinelle,
+    Object? statutDemandeOrganisateur = _sentinelle,
   }) {
     return Utilisateur(
       id: id ?? this.id,
@@ -44,6 +57,12 @@ class Utilisateur {
       photoProfil: photoProfil == _sentinelle
           ? this.photoProfil
           : photoProfil as String?,
+      roleDemande: roleDemande == _sentinelle
+          ? this.roleDemande
+          : roleDemande as RoleUtilisateur?,
+      statutDemandeOrganisateur: statutDemandeOrganisateur == _sentinelle
+          ? this.statutDemandeOrganisateur
+          : statutDemandeOrganisateur as StatutDemandeOrganisateur?,
     );
   }
 
@@ -57,6 +76,8 @@ class Utilisateur {
       'role': role.valeur,
       'date_creation': dateCreation.toIso8601String(),
       'photo_profil': photoProfil,
+      'role_demande': roleDemande?.valeur,
+      'statut_demande_organisateur': statutDemandeOrganisateur?.valeur,
     };
   }
 
@@ -70,6 +91,14 @@ class Utilisateur {
       role: RoleUtilisateur.depuisValeur(map['role'] as String),
       dateCreation: DateTime.parse(map['date_creation'] as String),
       photoProfil: map['photo_profil'] as String?,
+      roleDemande: map['role_demande'] != null
+          ? RoleUtilisateur.depuisValeur(map['role_demande'] as String)
+          : null,
+      statutDemandeOrganisateur: map['statut_demande_organisateur'] != null
+          ? StatutDemandeOrganisateur.depuisValeur(
+              map['statut_demande_organisateur'] as String,
+            )
+          : null,
     );
   }
 
@@ -83,6 +112,8 @@ class Utilisateur {
       'role': role.valeur,
       'dateCreation': dateCreation.toIso8601String(),
       'photoProfil': photoProfil,
+      'roleDemande': roleDemande?.valeur,
+      'statutDemandeOrganisateur': statutDemandeOrganisateur?.valeur,
     };
   }
 
@@ -96,6 +127,14 @@ class Utilisateur {
       role: RoleUtilisateur.depuisValeur(json['role'] as String),
       dateCreation: DateTime.parse(json['dateCreation'] as String),
       photoProfil: json['photoProfil'] as String?,
+      roleDemande: json['roleDemande'] != null
+          ? RoleUtilisateur.depuisValeur(json['roleDemande'] as String)
+          : null,
+      statutDemandeOrganisateur: json['statutDemandeOrganisateur'] != null
+          ? StatutDemandeOrganisateur.depuisValeur(
+              json['statutDemandeOrganisateur'] as String,
+            )
+          : null,
     );
   }
 
@@ -112,7 +151,9 @@ class Utilisateur {
         other.motDePasse == motDePasse &&
         other.role == role &&
         other.dateCreation == dateCreation &&
-        other.photoProfil == photoProfil;
+        other.photoProfil == photoProfil &&
+        other.roleDemande == roleDemande &&
+        other.statutDemandeOrganisateur == statutDemandeOrganisateur;
   }
 
   @override
@@ -126,11 +167,15 @@ class Utilisateur {
       role,
       dateCreation,
       photoProfil,
+      roleDemande,
+      statutDemandeOrganisateur,
     );
   }
 
   @override
   String toString() {
-    return 'Utilisateur(id: $id, nom: $nom, prenom: $prenom, email: $email, role: $role, dateCreation: $dateCreation)';
+    return 'Utilisateur(id: $id, nom: $nom, prenom: $prenom, email: $email, '
+        'role: $role, dateCreation: $dateCreation, roleDemande: $roleDemande, '
+        'statutDemandeOrganisateur: $statutDemandeOrganisateur)';
   }
 }

@@ -1,9 +1,10 @@
-import 'package:festivalmada/shared/models/festival.dart';
+import 'package:festivalmada/features/authentification/repositories/depot_utilisateur.dart';
 import 'package:festivalmada/features/festivals/repositories/depot_categorie.dart';
 import 'package:festivalmada/features/festivals/repositories/depot_festival.dart';
 import 'package:festivalmada/features/festivals/repositories/depot_region.dart';
 import 'package:festivalmada/features/festivals/widgets/utilitaires_festival.dart';
-import 'package:festivalmada/features/authentification/repositories/depot_utilisateur.dart';
+import 'package:festivalmada/features/notifications/services/service_notification.dart';
+import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
 import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/validation_champs.dart';
@@ -14,15 +15,18 @@ class ServiceFestival {
     DepotRegion? depotRegion,
     DepotCategorie? depotCategorie,
     DepotUtilisateur? depotUtilisateur,
+    ServiceNotification? serviceNotification,
   })  : _depotFestival = depotFestival ?? DepotFestival(),
         _depotRegion = depotRegion ?? DepotRegion(),
         _depotCategorie = depotCategorie ?? DepotCategorie(),
-        _depotUtilisateur = depotUtilisateur ?? DepotUtilisateur();
+        _depotUtilisateur = depotUtilisateur ?? DepotUtilisateur(),
+        _serviceNotification = serviceNotification ?? ServiceNotification();
 
   final DepotFestival _depotFestival;
   final DepotRegion _depotRegion;
   final DepotCategorie _depotCategorie;
   final DepotUtilisateur _depotUtilisateur;
+  final ServiceNotification _serviceNotification;
 
   Future<Festival> ajouter(
     Festival festival,
@@ -42,7 +46,24 @@ class ServiceFestival {
         nom: festivalNormalise.nom,
         idOrganisateur: festivalNormalise.idOrganisateur,
       );
-      return _depotFestival.ajouter(festivalNormalise);
+      final festivalCree = await _depotFestival.ajouter(festivalNormalise);
+      if (festivalCree.id != null) {
+        await _serviceNotification.notifierFestivalSoumis(
+          idOrganisateur: festivalCree.idOrganisateur,
+          nomFestival: festivalCree.nom,
+          idFestival: festivalCree.id!,
+        );
+        final organisateur =
+            await _depotUtilisateur.obtenirParId(festivalCree.idOrganisateur);
+        if (organisateur != null) {
+          await _serviceNotification.notifierAdministrateursFestivalSoumis(
+            nomFestival: festivalCree.nom,
+            idFestival: festivalCree.id!,
+            nomOrganisateur: '${organisateur.prenom} ${organisateur.nom}',
+          );
+        }
+      }
+      return festivalCree;
     });
   }
 
@@ -77,7 +98,15 @@ class ServiceFestival {
         idOrganisateur: festivalExistant.idOrganisateur,
         dateModification: DateTime.now(),
       );
-      return _depotFestival.modifier(festivalModifie);
+      final resultat = await _depotFestival.modifier(festivalModifie);
+      if (resultat.id != null) {
+        await _serviceNotification.notifierFestivalModifie(
+          idOrganisateur: resultat.idOrganisateur,
+          nomFestival: resultat.nom,
+          idFestival: resultat.id!,
+        );
+      }
+      return resultat;
     });
   }
 
@@ -93,7 +122,18 @@ class ServiceFestival {
         idUtilisateurCourant: idUtilisateurCourant,
       );
 
+      final utilisateurCourant =
+          await _depotUtilisateur.obtenirParId(idUtilisateurCourant);
+      final parAdministrateur = utilisateurCourant?.role ==
+          RoleUtilisateur.administrateur &&
+          festival.idOrganisateur != idUtilisateurCourant;
+
       await _depotFestival.supprimer(id);
+      await _serviceNotification.notifierFestivalSupprime(
+        idOrganisateur: festival.idOrganisateur,
+        nomFestival: festival.nom,
+        parAdministrateur: parAdministrateur,
+      );
     });
   }
 

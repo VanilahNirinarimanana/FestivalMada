@@ -15,6 +15,7 @@ class Festival {
     required this.idOrganisateur,
     required this.dateCreation,
     this.dateModification,
+    this.motifRefus,
   });
 
   static const Object _sentinelle = Object();
@@ -32,6 +33,7 @@ class Festival {
   final int idOrganisateur;
   final DateTime dateCreation;
   final DateTime? dateModification;
+  final String? motifRefus;
 
   Festival copyWith({
     int? id,
@@ -47,6 +49,7 @@ class Festival {
     int? idOrganisateur,
     DateTime? dateCreation,
     Object? dateModification = _sentinelle,
+    Object? motifRefus = _sentinelle,
   }) {
     return Festival(
       id: id ?? this.id,
@@ -66,6 +69,8 @@ class Festival {
       dateModification: dateModification == _sentinelle
           ? this.dateModification
           : dateModification as DateTime?,
+      motifRefus:
+          motifRefus == _sentinelle ? this.motifRefus : motifRefus as String?,
     );
   }
 
@@ -84,6 +89,7 @@ class Festival {
       'id_organisateur': idOrganisateur,
       'date_creation': dateCreation.toIso8601String(),
       'date_modification': dateModification?.toIso8601String(),
+      'motif_refus': motifRefus,
     };
   }
 
@@ -104,6 +110,7 @@ class Festival {
       dateModification: map['date_modification'] != null
           ? DateTime.parse(map['date_modification'] as String)
           : null,
+      motifRefus: map['motif_refus'] as String?,
     );
   }
 
@@ -122,6 +129,7 @@ class Festival {
       'idOrganisateur': idOrganisateur,
       'dateCreation': dateCreation.toIso8601String(),
       'dateModification': dateModification?.toIso8601String(),
+      'motifRefus': motifRefus,
     };
   }
 
@@ -142,6 +150,7 @@ class Festival {
       dateModification: json['dateModification'] != null
           ? DateTime.parse(json['dateModification'] as String)
           : null,
+      motifRefus: json['motifRefus'] as String?,
     );
   }
 
@@ -163,7 +172,8 @@ class Festival {
         other.idCategorie == idCategorie &&
         other.idOrganisateur == idOrganisateur &&
         other.dateCreation == dateCreation &&
-        other.dateModification == dateModification;
+        other.dateModification == dateModification &&
+        other.motifRefus == motifRefus;
   }
 
   @override
@@ -182,6 +192,7 @@ class Festival {
       idOrganisateur,
       dateCreation,
       dateModification,
+      motifRefus,
     );
   }
 

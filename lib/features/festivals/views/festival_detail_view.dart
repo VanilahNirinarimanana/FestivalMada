@@ -58,7 +58,7 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
     if (utilisateur.role == RoleUtilisateur.administrateur) {
       return true;
     }
-    return utilisateur.role == RoleUtilisateur.organisateur &&
+    return utilisateur.estOrganisateurEffectif &&
         festival.idOrganisateur == utilisateur.id;
   }
 

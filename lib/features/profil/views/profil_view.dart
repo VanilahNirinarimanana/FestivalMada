@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:festivalmada/features/authentification/services/etat_authentification.dart';
+import 'package:festivalmada/main.dart';
 import 'package:festivalmada/features/profil/controllers/controleur_profil.dart';
 import 'package:festivalmada/features/profil/services/donnees_profil.dart';
 import 'package:festivalmada/features/profil/widgets/carte_profil.dart';
 import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/features/profil/widgets/section_actions.dart';
 import 'package:festivalmada/features/profil/widgets/section_informations.dart';
+import 'package:festivalmada/features/notifications/widgets/bouton_notifications.dart';
 import 'package:festivalmada/shared/config/application_routes.dart';
 import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
@@ -85,6 +87,7 @@ class _ProfilViewState extends State<ProfilView> {
   Future<void> _deconnecter() async {
     await widget.etatAuthentification.controleur.deconnexion();
     widget.etatAuthentification.definirDeconnecte();
+    etatNotificationsApplication.reinitialiser();
     if (mounted) {
       context.go(ApplicationRoutes.connexion);
     }
@@ -114,6 +117,7 @@ class _ProfilViewState extends State<ProfilView> {
 
       await widget.etatAuthentification.controleur.deconnexion();
       widget.etatAuthentification.definirDeconnecte();
+      etatNotificationsApplication.reinitialiser();
 
       if (!mounted) {
         return;
@@ -133,7 +137,8 @@ class _ProfilViewState extends State<ProfilView> {
   }
 
   List<ActionProfil> _construireActions(DonneesProfil donnees) {
-    final role = donnees.utilisateur.role;
+    final utilisateur = donnees.utilisateur;
+    final role = utilisateur.role;
     final actions = <ActionProfil>[
       ActionProfil(
         icone: Icons.edit_outlined,
@@ -166,8 +171,7 @@ class _ProfilViewState extends State<ProfilView> {
       ),
     ];
 
-    if (role == RoleUtilisateur.organisateur ||
-        role == RoleUtilisateur.administrateur) {
+    if (utilisateur.estOrganisateurEffectif) {
       actions.insertAll(
         2,
         [
@@ -212,6 +216,13 @@ class _ProfilViewState extends State<ProfilView> {
             onAppuyer: () => context.push(ApplicationRoutes.validationFestivals),
           ),
           ActionProfil(
+            icone: Icons.badge_outlined,
+            titre: 'Validation des organisateurs',
+            sousTitre: 'Approuver les demandes d\'accès organisateur',
+            onAppuyer: () =>
+                context.push(ApplicationRoutes.validationOrganisateurs),
+          ),
+          ActionProfil(
             icone: Icons.category_outlined,
             titre: 'Catégories',
             sousTitre: 'Gérer les catégories de festivals',
@@ -247,6 +258,10 @@ class _ProfilViewState extends State<ProfilView> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Profil'),
+        actions: const [
+          BoutonNotifications(),
+          SizedBox(width: 8),
+        ],
       ),
       body: _construireCorps(),
       bottomNavigationBar: _donnees != null
@@ -292,6 +307,34 @@ class _ProfilViewState extends State<ProfilView> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
+              if (donnees.utilisateur.aDemandeOrganisateurEnAttente)
+                Card(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .tertiaryContainer
+                      .withValues(alpha: 0.5),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.hourglass_top_outlined,
+                          color: Theme.of(context).colorScheme.tertiary,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Votre demande d\'accès organisateur est en attente '
+                            'de validation par un administrateur.',
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              if (donnees.utilisateur.aDemandeOrganisateurEnAttente)
+                const SizedBox(height: 16),
               CarteProfil(
                 donnees: donnees,
                 onModifierPhoto: () async {

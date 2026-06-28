@@ -116,6 +116,15 @@ class _TableauDeBordAdminViewState extends State<TableauDeBordAdminView> {
                                 ),
                               ),
                               ActionProfil(
+                                icone: Icons.badge_outlined,
+                                titre: 'Validation des organisateurs',
+                                sousTitre:
+                                    '${donnees.statistiques.nombreDemandesOrganisateurEnAttente} en attente',
+                                onAppuyer: () => context.push(
+                                  ApplicationRoutes.validationOrganisateurs,
+                                ),
+                              ),
+                              ActionProfil(
                                 icone: Icons.category_outlined,
                                 titre: 'Catégories',
                                 sousTitre: 'Consulter les catégories',

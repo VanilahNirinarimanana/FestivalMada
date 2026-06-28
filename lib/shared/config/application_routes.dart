@@ -23,6 +23,8 @@ import 'package:festivalmada/features/profil/views/tableau_de_bord_admin_view.da
 import 'package:festivalmada/features/profil/views/tableau_de_bord_organisateur_view.dart';
 import 'package:festivalmada/features/parametres/views/ecran_parametres.dart';
 import 'package:festivalmada/features/profil/views/validation_festivals_view.dart';
+import 'package:festivalmada/features/notifications/views/liste_notifications_view.dart';
+import 'package:festivalmada/features/profil/views/validation_organisateurs_view.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
 import 'package:festivalmada/shared/widgets/ecran_demarrage.dart';
 import 'package:festivalmada/shared/widgets/navigation_principale.dart';
@@ -60,6 +62,11 @@ class ApplicationRoutes {
 
   static const String gestionRegions = '/profil/administration/regions';
 
+  static const String validationOrganisateurs =
+      '/profil/administration/validation-organisateurs';
+
+  static const String notifications = '/notifications';
+
   static String detailFestival(int id) => '/festivals/$id';
 
   static String modifierFestival(int id) => '/festivals/$id/modifier';
@@ -80,6 +87,7 @@ class ApplicationRoutes {
     return chemin.startsWith(administration) ||
         chemin.startsWith(listeUtilisateurs) ||
         chemin.startsWith(validationFestivals) ||
+        chemin.startsWith(validationOrganisateurs) ||
         chemin.startsWith(gestionCategories) ||
         chemin.startsWith(gestionRegions);
   }
@@ -168,6 +176,10 @@ class ApplicationRoutes {
           builder: (context, state) => AjouterFestivalView(
             etatAuthentification: etatAuthentification,
           ),
+        ),
+        GoRoute(
+          path: notifications,
+          builder: (context, state) => const ListeNotificationsView(),
         ),
         GoRoute(
           path: '/festivals/:id',
@@ -316,6 +328,11 @@ class ApplicationRoutes {
                           path: 'validation-festivals',
                           builder: (context, state) =>
                               const ValidationFestivalsView(),
+                        ),
+                        GoRoute(
+                          path: 'validation-organisateurs',
+                          builder: (context, state) =>
+                              const ValidationOrganisateursView(),
                         ),
                         GoRoute(
                           path: 'categories',
