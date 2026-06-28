@@ -106,6 +106,19 @@ class DepotFestival {
     required int idOrganisateur,
     int? idExclu,
   }) async {
+    final festival = await obtenirParNomEtOrganisateur(
+      nom: nom,
+      idOrganisateur: idOrganisateur,
+      idExclu: idExclu,
+    );
+    return festival != null;
+  }
+
+  Future<Festival?> obtenirParNomEtOrganisateur({
+    required String nom,
+    required int idOrganisateur,
+    int? idExclu,
+  }) async {
     final conditions = <String>['LOWER(nom) = ?', 'id_organisateur = ?'];
     final arguments = <Object?>[nom.trim().toLowerCase(), idOrganisateur];
 
@@ -116,12 +129,26 @@ class DepotFestival {
 
     final resultats = await _base.query(
       _nomTable,
-      columns: const ['id'],
       where: conditions.join(' AND '),
       whereArgs: arguments,
       limit: 1,
     );
-    return resultats.isNotEmpty;
+    if (resultats.isEmpty) {
+      return null;
+    }
+    return Festival.fromMap(resultats.first);
+  }
+
+  Future<List<Festival>> listerNonValidesParOrganisateur(
+    int idOrganisateur,
+  ) async {
+    final resultats = await _base.query(
+      _nomTable,
+      where: 'id_organisateur = ? AND statut != ?',
+      whereArgs: [idOrganisateur, StatutFestival.valide.valeur],
+      orderBy: 'date_debut ASC',
+    );
+    return resultats.map(Festival.fromMap).toList();
   }
 
   String _echapperMotifLike(String valeur) {

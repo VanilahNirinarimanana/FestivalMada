@@ -1,6 +1,7 @@
 import 'package:festivalmada/features/authentification/repositories/depot_utilisateur.dart';
 import 'package:festivalmada/features/festivals/repositories/depot_categorie.dart';
 import 'package:festivalmada/features/festivals/repositories/depot_festival.dart';
+import 'package:festivalmada/shared/database/service_donnees_reference.dart';
 import 'package:festivalmada/shared/models/categorie.dart';
 import 'package:festivalmada/shared/utils/autorisation.dart';
 import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
@@ -61,7 +62,10 @@ class ServiceCategorie {
   }
 
   Future<List<Categorie>> obtenirTous() {
-    return GestionErreurs.executer(() => _depotCategorie.obtenirTous());
+    return GestionErreurs.executer(() async {
+      await ServiceDonneesReference.garantirDonneesPresentes();
+      return _depotCategorie.obtenirTous();
+    });
   }
 
   Categorie _normaliser(Categorie categorie) {

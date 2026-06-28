@@ -24,11 +24,13 @@ import 'package:festivalmada/features/profil/views/tableau_de_bord_organisateur_
 import 'package:festivalmada/features/parametres/views/ecran_parametres.dart';
 import 'package:festivalmada/features/profil/views/validation_festivals_view.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
+import 'package:festivalmada/shared/widgets/ecran_demarrage.dart';
 import 'package:festivalmada/shared/widgets/navigation_principale.dart';
 
 class ApplicationRoutes {
   ApplicationRoutes._();
 
+  static const String demarrage = '/';
   static const String connexion = '/connexion';
   static const String inscription = '/inscription';
   static const String accueil = '/accueil';
@@ -100,7 +102,7 @@ class ApplicationRoutes {
 
   static GoRouter creerRouteur(EtatAuthentification etatAuthentification) {
     return GoRouter(
-      initialLocation: connexion,
+      initialLocation: demarrage,
       refreshListenable: etatAuthentification,
       redirect: (context, state) {
         if (!etatAuthentification.initialise) {
@@ -110,6 +112,11 @@ class ApplicationRoutes {
         final chemin = state.matchedLocation;
         final estRouteAuth =
             chemin == connexion || chemin == inscription;
+        final estRouteDemarrage = chemin == demarrage;
+
+        if (estRouteDemarrage) {
+          return null;
+        }
 
         if (!etatAuthentification.connecte && !estRouteAuth) {
           return connexion;
@@ -138,6 +145,12 @@ class ApplicationRoutes {
         return null;
       },
       routes: [
+        GoRoute(
+          path: demarrage,
+          builder: (context, state) => EcranDemarrage(
+            etatAuthentification: etatAuthentification,
+          ),
+        ),
         GoRoute(
           path: connexion,
           builder: (context, state) => ConnexionView(

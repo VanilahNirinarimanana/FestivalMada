@@ -31,6 +31,14 @@ class ControleurFestival {
     return _serviceFestival.obtenirFestivalsValides();
   }
 
+  Future<List<Festival>> obtenirFestivalsCatalogue({
+    int? idUtilisateurCourant,
+  }) {
+    return _serviceFestival.obtenirFestivalsCatalogue(
+      idUtilisateurCourant: idUtilisateurCourant,
+    );
+  }
+
   Future<List<Festival>> rechercher({
     String? terme,
     int? idRegion,

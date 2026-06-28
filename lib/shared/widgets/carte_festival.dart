@@ -1,20 +1,26 @@
 import 'package:flutter/material.dart';
 
 import 'package:festivalmada/shared/models/festival.dart';
+import 'package:festivalmada/shared/utils/enumerations.dart';
 import 'package:festivalmada/shared/utils/formatage_dates.dart';
+import 'package:festivalmada/features/festivals/widgets/utilitaires_festival.dart';
+import 'package:festivalmada/shared/widgets/affichage_image_locale.dart';
 import 'package:festivalmada/shared/widgets/ligne_info_compacte.dart';
+
 class CarteFestival extends StatelessWidget {
   const CarteFestival({
     super.key,
     required this.festival,
     required this.nomRegion,
     required this.nomCategorie,
+    this.afficherStatut = false,
     this.onVoir,
   });
 
   final Festival festival;
   final String nomRegion;
   final String nomCategorie;
+  final bool afficherStatut;
   final VoidCallback? onVoir;
 
   @override
@@ -59,19 +65,45 @@ class CarteFestival extends StatelessWidget {
                   ),
                   maxLines: 1,
                 ),                const SizedBox(height: 12),
-                Chip(
-                  label: Text(nomCategorie),
-                  visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  backgroundColor: colorScheme.secondaryContainer,
-                  labelStyle: theme.textTheme.labelMedium?.copyWith(
-                    color: colorScheme.onSecondaryContainer,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  side: BorderSide.none,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    Chip(
+                      label: Text(nomCategorie),
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      backgroundColor: colorScheme.secondaryContainer,
+                      labelStyle: theme.textTheme.labelMedium?.copyWith(
+                        color: colorScheme.onSecondaryContainer,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      side: BorderSide.none,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                    ),
+                    if (afficherStatut)
+                      Chip(
+                        label: Text(
+                          UtilitairesFestival.libelleStatut(festival.statut),
+                        ),
+                        visualDensity: VisualDensity.compact,
+                        backgroundColor: festival.statut == StatutFestival.enAttente
+                            ? colorScheme.tertiaryContainer
+                            : colorScheme.errorContainer,
+                        labelStyle: theme.textTheme.labelMedium?.copyWith(
+                          color: festival.statut == StatutFestival.enAttente
+                              ? colorScheme.onTertiaryContainer
+                              : colorScheme.onErrorContainer,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        side: BorderSide.none,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 Text(
@@ -118,40 +150,48 @@ class _ImageFestival extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
+    final repli = Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            colorScheme.primary,
+            colorScheme.secondary,
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -20,
+            bottom: -20,
+            child: Icon(
+              Icons.image_outlined,
+              size: 120,
+              color: colorScheme.onPrimary.withValues(alpha: 0.15),
+            ),
+          ),
+          Center(
+            child: Icon(
+              Icons.celebration_outlined,
+              size: 48,
+              color: colorScheme.onPrimary.withValues(alpha: 0.85),
+            ),
+          ),
+        ],
+      ),
+    );
+
     return AspectRatio(
       aspectRatio: 16 / 9,
       child: Hero(
         tag: 'festival_image_${festival.id}',
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                colorScheme.primary,
-                colorScheme.secondary,
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-          child: Stack(
-            children: [
-              Positioned(
-                right: -20,
-                bottom: -20,
-                child: Icon(
-                  Icons.image_outlined,
-                  size: 120,
-                  color: Colors.white.withValues(alpha: 0.15),
-                ),
-              ),
-              Center(
-                child: Icon(
-                  Icons.celebration_outlined,
-                  size: 48,
-                  color: Colors.white.withValues(alpha: 0.85),
-                ),
-              ),
-            ],
+        child: SizedBox.expand(
+          child: AffichageImageLocale(
+            chemin: festival.image,
+            fit: BoxFit.cover,
+            repli: repli,
           ),
         ),
       ),

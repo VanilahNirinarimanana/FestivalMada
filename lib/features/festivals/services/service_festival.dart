@@ -2,6 +2,7 @@ import 'package:festivalmada/shared/models/festival.dart';
 import 'package:festivalmada/features/festivals/repositories/depot_categorie.dart';
 import 'package:festivalmada/features/festivals/repositories/depot_festival.dart';
 import 'package:festivalmada/features/festivals/repositories/depot_region.dart';
+import 'package:festivalmada/features/festivals/widgets/utilitaires_festival.dart';
 import 'package:festivalmada/features/authentification/repositories/depot_utilisateur.dart';
 import 'package:festivalmada/shared/utils/enumerations.dart';
 import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
@@ -123,6 +124,44 @@ class ServiceFestival {
     return rechercher();
   }
 
+  Future<List<Festival>> obtenirFestivalsCatalogue({
+    int? idUtilisateurCourant,
+  }) {
+    return GestionErreurs.executer(() async {
+      final festivalsValides = await _depotFestival.listerAvecFiltres(
+        statut: StatutFestival.valide,
+      );
+
+      if (idUtilisateurCourant == null) {
+        return festivalsValides;
+      }
+
+      final utilisateur =
+          await _depotUtilisateur.obtenirParId(idUtilisateurCourant);
+      if (utilisateur == null) {
+        return festivalsValides;
+      }
+
+      final peutVoirSesFestivals =
+          utilisateur.role == RoleUtilisateur.organisateur ||
+              utilisateur.role == RoleUtilisateur.administrateur;
+      if (!peutVoirSesFestivals) {
+        return festivalsValides;
+      }
+
+      final festivalsNonValides = await _depotFestival
+          .listerNonValidesParOrganisateur(idUtilisateurCourant);
+      final idsValides = festivalsValides.map((f) => f.id).toSet();
+      final festivalsPersonnels = festivalsNonValides
+          .where((festival) => !idsValides.contains(festival.id))
+          .toList();
+
+      final catalogue = [...festivalsPersonnels, ...festivalsValides];
+      catalogue.sort((a, b) => a.dateDebut.compareTo(b.dateDebut));
+      return catalogue;
+    });
+  }
+
   Festival _normaliserFestival(Festival festival) {
     return festival.copyWith(
       nom: ValidationChamps.normaliserTexte(festival.nom),
@@ -206,13 +245,19 @@ class ServiceFestival {
     required int idOrganisateur,
     int? idExclu,
   }) async {
-    final existe = await _depotFestival.existeParNomEtOrganisateur(
+    final festivalExistant = await _depotFestival.obtenirParNomEtOrganisateur(
       nom: nom,
       idOrganisateur: idOrganisateur,
       idExclu: idExclu,
     );
-    if (existe) {
-      throw ArgumentError('Vous avez déjà un festival avec ce nom.');
+    if (festivalExistant != null) {
+      final libelleStatut =
+          UtilitairesFestival.libelleStatut(festivalExistant.statut);
+      throw ArgumentError(
+        'Un festival nommé « ${festivalExistant.nom} » existe déjà '
+        'dans votre compte (statut : $libelleStatut). '
+        'Consultez le tableau de bord organisateur ou modifiez ce festival.',
+      );
     }
   }
 }

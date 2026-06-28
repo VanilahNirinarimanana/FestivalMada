@@ -35,12 +35,12 @@ class MessagesFlottants {
       SnackBar(
         content: Row(
           children: [
-            Icon(icone, color: Colors.white, size: 22),
+            Icon(icone, color: ApplicationCouleurs.surPrimaire, size: 22),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 message,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(color: ApplicationCouleurs.surPrimaire),
               ),
             ),
           ],

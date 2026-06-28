@@ -4,6 +4,7 @@ import 'package:festivalmada/features/parametres/services/donnees_parametres.dar
 import 'package:festivalmada/features/parametres/services/etat_parametres.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
+import 'package:festivalmada/shared/widgets/logo_application.dart';
 
 class ParametresView extends StatefulWidget {
   const ParametresView({
@@ -112,7 +113,14 @@ class _ParametresViewState extends State<ParametresView> {
         return AlertDialog(
           title: const Text('À propos'),
           content: SingleChildScrollView(
-            child: Text(widget.etatParametres.controleur.texteAPropos),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Center(child: LogoApplication(taille: 96)),
+                const SizedBox(height: 16),
+                Text(widget.etatParametres.controleur.texteAPropos),
+              ],
+            ),
           ),
           actions: [
             FilledButton(

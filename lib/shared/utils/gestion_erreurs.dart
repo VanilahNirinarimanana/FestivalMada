@@ -30,11 +30,17 @@ class GestionErreurs {
 
   static String _messageBaseDeDonnees(DatabaseException exception) {
     final message = exception.toString().toLowerCase();
-    if (message.contains('unique') || message.contains('constraint')) {
+    if (message.contains('unique')) {
       return 'Cette donnée existe déjà.';
     }
     if (message.contains('foreign key')) {
+      if (message.contains('insert') || message.contains('update')) {
+        return 'Données de référence invalides. Rechargez la page et réessayez.';
+      }
       return 'Impossible de supprimer : des éléments liés existent encore.';
+    }
+    if (message.contains('not null') || message.contains('constraint')) {
+      return 'Certaines informations obligatoires sont manquantes.';
     }
     return 'Erreur de base de données. Réessayez.';
   }

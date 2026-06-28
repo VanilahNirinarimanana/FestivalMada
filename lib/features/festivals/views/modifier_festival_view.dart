@@ -167,6 +167,7 @@ class _ModifierFestivalViewState extends State<ModifierFestivalView> {
       chargement: _enregistrement,
       libelleBouton: 'Enregistrer les modifications',
       onSoumettre: _modifierFestival,
+      onRechargerReferences: _chargerDonnees,
     );
   }
 }

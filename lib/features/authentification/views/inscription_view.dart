@@ -9,6 +9,7 @@ import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
 import 'package:festivalmada/shared/utils/validation_champs.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
+import 'package:festivalmada/shared/widgets/logo_application.dart';
 
 class InscriptionView extends StatefulWidget {
   const InscriptionView({
@@ -117,6 +118,8 @@ class _InscriptionViewState extends State<InscriptionView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const Center(child: LogoApplication(taille: 80)),
+                  const SizedBox(height: 20),
                   Text(
                     'Inscription',
                     style: textTheme.headlineLarge?.copyWith(

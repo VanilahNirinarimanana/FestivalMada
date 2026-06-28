@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:festivalmada/shared/models/utilisateur.dart';
 import 'package:festivalmada/features/profil/widgets/utilitaires_profil.dart';
+import 'package:festivalmada/shared/widgets/affichage_image_locale.dart';
 
 class PhotoProfil extends StatelessWidget {
   const PhotoProfil({
@@ -24,19 +25,17 @@ class PhotoProfil extends StatelessWidget {
     Widget contenu;
     if (photo != null && photo.isNotEmpty) {
       contenu = ClipOval(
-        child: Image.network(
-          photo,
-          width: rayon * 2,
-          height: rayon * 2,
+        child: AffichageImageLocale(
+          chemin: photo,
+          largeur: rayon * 2,
+          hauteur: rayon * 2,
           fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) {
-            return _AvatarInitiales(
-              utilisateur: utilisateur,
-              rayon: rayon,
-              colorScheme: colorScheme,
-              theme: theme,
-            );
-          },
+          repli: _AvatarInitiales(
+            utilisateur: utilisateur,
+            rayon: rayon,
+            colorScheme: colorScheme,
+            theme: theme,
+          ),
         ),
       );
     } else {

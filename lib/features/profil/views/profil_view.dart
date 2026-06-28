@@ -91,56 +91,17 @@ class _ProfilViewState extends State<ProfilView> {
   }
 
   Future<void> _supprimerCompte() async {
-    final controleurMotDePasse = TextEditingController();
-    final confirmer = await showDialog<bool>(
+    final motDePasse = await showDialog<String>(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('Supprimer le compte'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'Cette action est définitive. Saisissez votre mot de passe pour confirmer.',
-                ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: controleurMotDePasse,
-                  obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Mot de passe',
-                    prefixIcon: Icon(Icons.lock_outline),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Annuler'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              style: FilledButton.styleFrom(
-                backgroundColor: Theme.of(context).colorScheme.error,
-              ),
-              child: const Text('Supprimer'),
-            ),
-          ],
-        );
-      },
+      builder: (context) => const _DialogueSuppressionCompte(),
     );
 
-    if (confirmer != true || !mounted) {
-      controleurMotDePasse.dispose();
+    if (motDePasse == null || !mounted) {
       return;
     }
 
     final idUtilisateur = widget.etatAuthentification.utilisateur?.id;
     if (idUtilisateur == null) {
-      controleurMotDePasse.dispose();
       return;
     }
 
@@ -148,9 +109,8 @@ class _ProfilViewState extends State<ProfilView> {
       await _controleurProfil.supprimerCompte(
         idUtilisateur: idUtilisateur,
         idUtilisateurCourant: idUtilisateur,
-        motDePasse: controleurMotDePasse.text,
+        motDePasse: motDePasse,
       );
-      controleurMotDePasse.dispose();
 
       await widget.etatAuthentification.controleur.deconnexion();
       widget.etatAuthentification.definirDeconnecte();
@@ -162,7 +122,9 @@ class _ProfilViewState extends State<ProfilView> {
       MessagesFlottants.afficherSucces(context, 'Compte supprimé.');
       context.go(ApplicationRoutes.connexion);
     } on Object catch (erreur) {
-      controleurMotDePasse.dispose();
+      if (!mounted) {
+        return;
+      }
       MessagesFlottants.afficherErreur(
         context,
         GestionErreurs.messageUtilisateur(erreur),
@@ -361,6 +323,78 @@ class _ProfilViewState extends State<ProfilView> {
           return contenu;
         },
       ),
+    );
+  }
+}
+
+class _DialogueSuppressionCompte extends StatefulWidget {
+  const _DialogueSuppressionCompte();
+
+  @override
+  State<_DialogueSuppressionCompte> createState() =>
+      _DialogueSuppressionCompteState();
+}
+
+class _DialogueSuppressionCompteState extends State<_DialogueSuppressionCompte> {
+  final _controleurMotDePasse = TextEditingController();
+  String? _erreurValidation;
+
+  @override
+  void dispose() {
+    _controleurMotDePasse.dispose();
+    super.dispose();
+  }
+
+  void _confirmer() {
+    final motDePasse = _controleurMotDePasse.text;
+    if (motDePasse.trim().isEmpty) {
+      setState(() => _erreurValidation = 'Le mot de passe est obligatoire.');
+      return;
+    }
+    Navigator.of(context).pop(motDePasse);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Supprimer le compte'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'Cette action est définitive. Saisissez votre mot de passe pour confirmer.',
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _controleurMotDePasse,
+              obscureText: true,
+              autofocus: true,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _confirmer(),
+              decoration: InputDecoration(
+                labelText: 'Mot de passe',
+                prefixIcon: const Icon(Icons.lock_outline),
+                errorText: _erreurValidation,
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Annuler'),
+        ),
+        FilledButton(
+          onPressed: _confirmer,
+          style: FilledButton.styleFrom(
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+          child: const Text('Supprimer'),
+        ),
+      ],
     );
   }
 }

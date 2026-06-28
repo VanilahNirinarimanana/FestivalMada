@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:festivalmada/features/accueil/services/donnees_accueil.dart';
 import 'package:festivalmada/features/festivals/widgets/utilitaires_festival.dart';
 import 'package:festivalmada/shared/constantes/dimensions_application.dart';
+import 'package:festivalmada/shared/widgets/affichage_image_locale.dart';
 
 class CarteFestivalAccueil extends StatelessWidget {
   const CarteFestivalAccueil({
@@ -39,51 +40,56 @@ class CarteFestivalAccueil extends StatelessWidget {
             children: [
               AspectRatio(
                 aspectRatio: 16 / 10,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        colorScheme.primary,
-                        colorScheme.tertiary,
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                  ),
-                  child: Stack(
-                    children: [
-                      Center(
-                        child: Icon(
-                          Icons.celebration_outlined,
-                          size: 40,
-                          color: Colors.white.withValues(alpha: 0.85),
-                        ),
-                      ),
-                      if (afficherFavoris && festivalAccueil.nombreFavoris > 0)
-                        Positioned(
-                          top: 10,
-                          right: 10,
-                          child: Chip(
-                            label: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.favorite_rounded,
-                                  size: 14,
-                                  color: colorScheme.error,
-                                ),
-                                const SizedBox(width: 4),
-                                Text('${festivalAccueil.nombreFavoris}'),
-                              ],
-                            ),
-                            visualDensity: VisualDensity.compact,
-                            backgroundColor:
-                                colorScheme.surface.withValues(alpha: 0.92),
-                            side: BorderSide.none,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    AffichageImageLocale(
+                      chemin: festival.image,
+                      fit: BoxFit.cover,
+                      repli: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              colorScheme.primary,
+                              colorScheme.tertiary,
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
                           ),
                         ),
-                    ],
-                  ),
+                        child: Center(
+                          child: Icon(
+                            Icons.celebration_outlined,
+                            size: 40,
+                            color: colorScheme.onPrimary.withValues(alpha: 0.85),
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (afficherFavoris && festivalAccueil.nombreFavoris > 0)
+                      Positioned(
+                        top: 10,
+                        right: 10,
+                        child: Chip(
+                          label: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.favorite_rounded,
+                                size: 14,
+                                color: colorScheme.error,
+                              ),
+                              const SizedBox(width: 4),
+                              Text('${festivalAccueil.nombreFavoris}'),
+                            ],
+                          ),
+                          visualDensity: VisualDensity.compact,
+                          backgroundColor:
+                              colorScheme.surface.withValues(alpha: 0.92),
+                          side: BorderSide.none,
+                        ),
+                      ),
+                  ],
                 ),
               ),
               Padding(

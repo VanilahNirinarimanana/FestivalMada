@@ -8,6 +8,7 @@ import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
 import 'package:festivalmada/shared/utils/validation_champs.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
+import 'package:festivalmada/shared/widgets/logo_application.dart';
 
 class ConnexionView extends StatefulWidget {
   const ConnexionView({
@@ -92,6 +93,8 @@ class _ConnexionViewState extends State<ConnexionView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const Center(child: LogoApplication(taille: 88)),
+                  const SizedBox(height: 24),
                   Text(
                     'Connexion',
                     style: textTheme.headlineLarge?.copyWith(

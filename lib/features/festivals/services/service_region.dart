@@ -1,6 +1,7 @@
 import 'package:festivalmada/features/authentification/repositories/depot_utilisateur.dart';
 import 'package:festivalmada/features/festivals/repositories/depot_festival.dart';
 import 'package:festivalmada/features/festivals/repositories/depot_region.dart';
+import 'package:festivalmada/shared/database/service_donnees_reference.dart';
 import 'package:festivalmada/shared/models/region.dart';
 import 'package:festivalmada/shared/utils/autorisation.dart';
 import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
@@ -61,7 +62,10 @@ class ServiceRegion {
   }
 
   Future<List<Region>> obtenirTous() {
-    return GestionErreurs.executer(() => _depotRegion.obtenirTous());
+    return GestionErreurs.executer(() async {
+      await ServiceDonneesReference.garantirDonneesPresentes();
+      return _depotRegion.obtenirTous();
+    });
   }
 
   Region _normaliser(Region region) {

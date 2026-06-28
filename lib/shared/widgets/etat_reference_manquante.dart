@@ -7,10 +7,12 @@ class EtatReferenceManquante extends StatelessWidget {
     super.key,
     required this.regionsVides,
     required this.categoriesVides,
+    this.onReessayer,
   });
 
   final bool regionsVides;
   final bool categoriesVides;
+  final Future<void> Function()? onReessayer;
 
   @override
   Widget build(BuildContext context) {
@@ -25,8 +27,11 @@ class EtatReferenceManquante extends StatelessWidget {
     return EtatVide(
       centrer: true,
       titre: 'Données de référence manquantes',
-      message: messages.join('\n'),
+      message:
+          '${messages.join('\n')}\n\nLes données seront recréées automatiquement.',
       icone: Icons.info_outline_rounded,
+      libelleAction: onReessayer != null ? 'Recharger' : null,
+      onAction: onReessayer != null ? () => onReessayer!() : null,
     );
   }
 }

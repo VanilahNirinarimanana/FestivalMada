@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:festivalmada/shared/constantes/dimensions_application.dart';
+import 'package:festivalmada/shared/constantes/textes_etats.dart';
 
 class EtatVide extends StatelessWidget {
   const EtatVide({
@@ -97,7 +98,11 @@ class _ContenuEtatVide extends StatelessWidget {
           const SizedBox(height: DimensionsApplication.espacementXl),
           FilledButton.icon(
             onPressed: onAction,
-            icon: const Icon(Icons.explore_outlined),
+            icon: Icon(
+              libelleAction == TextesEtats.reinitialiserFiltres
+                  ? Icons.filter_alt_off_rounded
+                  : Icons.explore_outlined,
+            ),
             label: Text(libelleAction!),
           ),
         ],

@@ -82,7 +82,10 @@ class _FestivalListViewState extends State<FestivalListView> {
     });
 
     try {
-      final festivals = await _controleurFestival.obtenirFestivalsValides();
+      final idUtilisateur = widget.etatAuthentification.utilisateur?.id;
+      final festivals = await _controleurFestival.obtenirFestivalsCatalogue(
+        idUtilisateurCourant: idUtilisateur,
+      );
       final categories = await _controleurCategorie.obtenirTous();
       final regions = await _controleurRegion.obtenirTous();
 
@@ -193,6 +196,42 @@ class _FestivalListViewState extends State<FestivalListView> {
               ),
             ),
           ),
+          if (_estOrganisateur &&
+              _festivalsSource.any(
+                (f) => f.statut == StatutFestival.enAttente,
+              ))
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              sliver: SliverToBoxAdapter(
+                child: Card(
+                  color: theme.colorScheme.tertiaryContainer.withValues(
+                    alpha: 0.55,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.info_outline_rounded,
+                          color: theme.colorScheme.onTertiaryContainer,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Vos festivals en attente de validation sont visibles ici avec le badge « En attente ».',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onTertiaryContainer,
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
             sliver: SliverToBoxAdapter(
@@ -272,6 +311,7 @@ class _FestivalListViewState extends State<FestivalListView> {
                     festival: festival,
                     nomRegion: _nomsRegions[festival.idRegion] ?? '',
                     nomCategorie: _nomsCategories[festival.idCategorie] ?? '',
+                    afficherStatut: festival.statut != StatutFestival.valide,
                     onVoir: () {
                       context.push(
                         ApplicationRoutes.detailFestival(festival.id!),

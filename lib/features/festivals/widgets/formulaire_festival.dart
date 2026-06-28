@@ -6,6 +6,7 @@ import 'package:festivalmada/shared/models/region.dart';
 import 'package:festivalmada/shared/utils/formatage_dates.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
 import 'package:festivalmada/shared/widgets/bouton_selection_date.dart';
+import 'package:festivalmada/shared/widgets/champ_image_local.dart';
 import 'package:festivalmada/shared/widgets/etat_reference_manquante.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
@@ -40,6 +41,7 @@ class FormulaireFestival extends StatefulWidget {
     this.festivalInitial,
     this.chargement = false,
     this.libelleBouton = 'Enregistrer',
+    this.onRechargerReferences,
   });
 
   final List<Region> regions;
@@ -48,6 +50,7 @@ class FormulaireFestival extends StatefulWidget {
   final bool chargement;
   final String libelleBouton;
   final Future<void> Function(DonneesFormulaireFestival donnees) onSoumettre;
+  final Future<void> Function()? onRechargerReferences;
 
   @override
   State<FormulaireFestival> createState() => _FormulaireFestivalState();
@@ -58,11 +61,11 @@ class _FormulaireFestivalState extends State<FormulaireFestival> {
   late final TextEditingController _controleurNom;
   late final TextEditingController _controleurDescription;
   late final TextEditingController _controleurLieu;
-  late final TextEditingController _controleurImage;
   late DateTime _dateDebut;
   late DateTime _dateFin;
   int? _idRegion;
   int? _idCategorie;
+  String? _cheminImage;
 
   @override
   void initState() {
@@ -72,11 +75,22 @@ class _FormulaireFestivalState extends State<FormulaireFestival> {
     _controleurDescription =
         TextEditingController(text: initial?.description ?? '');
     _controleurLieu = TextEditingController(text: initial?.lieu ?? '');
-    _controleurImage = TextEditingController(text: initial?.image ?? '');
+    _cheminImage = initial?.image;
     _dateDebut = initial?.dateDebut ?? DateTime.now();
     _dateFin = initial?.dateFin ?? DateTime.now().add(const Duration(days: 1));
-    _idRegion = initial?.idRegion;
-    _idCategorie = initial?.idCategorie;
+    _initialiserSelections(initial);
+  }
+
+  void _initialiserSelections(Festival? initial) {
+    final regionsDisponibles =
+        widget.regions.where((region) => region.id != null).toList();
+    final categoriesDisponibles =
+        widget.categories.where((categorie) => categorie.id != null).toList();
+
+    _idRegion = initial?.idRegion ??
+        (regionsDisponibles.isNotEmpty ? regionsDisponibles.first.id : null);
+    _idCategorie = initial?.idCategorie ??
+        (categoriesDisponibles.isNotEmpty ? categoriesDisponibles.first.id : null);
   }
 
   @override
@@ -84,7 +98,6 @@ class _FormulaireFestivalState extends State<FormulaireFestival> {
     _controleurNom.dispose();
     _controleurDescription.dispose();
     _controleurLieu.dispose();
-    _controleurImage.dispose();
     super.dispose();
   }
 
@@ -150,9 +163,7 @@ class _FormulaireFestivalState extends State<FormulaireFestival> {
         dateFin: _dateFin,
         idRegion: _idRegion!,
         idCategorie: _idCategorie!,
-        image: _controleurImage.text.trim().isEmpty
-            ? null
-            : _controleurImage.text.trim(),
+        image: _cheminImage,
       ),
     );
   }
@@ -173,13 +184,19 @@ class _FormulaireFestivalState extends State<FormulaireFestival> {
       return EtatReferenceManquante(
         regionsVides: regionsDisponibles.isEmpty,
         categoriesVides: categoriesDisponibles.isEmpty,
+        onReessayer: widget.onRechargerReferences,
       );
     }
 
     return Form(
       key: _cleFormulaire,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          8,
+          16,
+          32 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
         children: [
           TextFormField(
             controller: _controleurNom,
@@ -222,14 +239,12 @@ class _FormulaireFestivalState extends State<FormulaireFestival> {
               return null;
             },
           ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: _controleurImage,
-            textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'URL de l\'image (optionnel)',
-              prefixIcon: Icon(Icons.image_outlined),
-            ),
+          const SizedBox(height: 20),
+          ChampImageLocal(
+            etiquette: 'Image du festival (optionnel)',
+            cheminActuel: _cheminImage,
+            desactive: widget.chargement,
+            onCheminModifie: (chemin) => setState(() => _cheminImage = chemin),
           ),
           const SizedBox(height: 20),
           Text(

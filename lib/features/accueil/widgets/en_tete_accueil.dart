@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:festivalmada/shared/widgets/logo_application.dart';
+
 class EnTeteAccueil extends StatelessWidget {
   const EnTeteAccueil({super.key});
 
@@ -10,33 +12,7 @@ class EnTeteAccueil extends StatelessWidget {
 
     return Row(
       children: [
-        Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                colorScheme.primary,
-                colorScheme.secondary,
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: colorScheme.primary.withValues(alpha: 0.25),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Icon(
-            Icons.celebration_rounded,
-            color: colorScheme.onPrimary,
-            size: 26,
-          ),
-        ),
+        const LogoApplication(taille: 48, coinsArrondis: 14, afficherOmbre: false),
         const SizedBox(width: 14),
         Expanded(
           child: Column(

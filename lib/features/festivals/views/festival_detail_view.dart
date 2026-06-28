@@ -15,6 +15,7 @@ import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
 import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
+import 'package:festivalmada/shared/widgets/affichage_image_locale.dart';
 import 'package:festivalmada/shared/widgets/ligne_detail.dart';
 
 class FestivalDetailView extends StatefulWidget {
@@ -255,20 +256,25 @@ class _FestivalDetailViewState extends State<FestivalDetailView> {
           aspectRatio: 16 / 9,
           child: Hero(
             tag: 'festival_image_${festival.id}',
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                gradient: LinearGradient(
-                  colors: [colorScheme.primary, colorScheme.secondary],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+            child: AffichageImageLocale(
+              chemin: festival.image,
+              fit: BoxFit.cover,
+              coinsArrondis: BorderRadius.circular(20),
+              repli: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  gradient: LinearGradient(
+                    colors: [colorScheme.primary, colorScheme.secondary],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
                 ),
-              ),
-              child: Center(
-                child: Icon(
-                  Icons.celebration_rounded,
-                  size: 64,
-                  color: Colors.white.withValues(alpha: 0.9),
+                child: Center(
+                  child: Icon(
+                    Icons.celebration_rounded,
+                    size: 64,
+                    color: colorScheme.onPrimary.withValues(alpha: 0.9),
+                  ),
                 ),
               ),
             ),

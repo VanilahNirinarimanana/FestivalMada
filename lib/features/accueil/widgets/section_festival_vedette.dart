@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:festivalmada/features/accueil/services/donnees_accueil.dart';
 import 'package:festivalmada/features/festivals/widgets/utilitaires_festival.dart';
+import 'package:festivalmada/shared/widgets/affichage_image_locale.dart';
 import 'package:festivalmada/shared/widgets/ligne_info_compacte.dart';
 
 class SectionFestivalVedette extends StatelessWidget {
@@ -41,61 +42,76 @@ class SectionFestivalVedette extends StatelessWidget {
               children: [
                 AspectRatio(
                   aspectRatio: 16 / 9,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          colorScheme.primary,
-                          colorScheme.secondary,
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      AffichageImageLocale(
+                        chemin: festival.image,
+                        fit: BoxFit.cover,
+                        repli: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                colorScheme.primary,
+                                colorScheme.secondary,
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    child: Stack(
-                      children: [
-                        Positioned(
-                          right: -24,
-                          bottom: -24,
-                          child: Icon(
-                            Icons.celebration_rounded,
-                            size: 140,
-                            color: Colors.white.withValues(alpha: 0.12),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(20),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Chip(
-                                label: const Text('Festival vedette'),
-                                backgroundColor:
-                                    Colors.white.withValues(alpha: 0.2),
-                                labelStyle: theme.textTheme.labelMedium
-                                    ?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                                side: BorderSide.none,
-                              ),
-                              const Spacer(),
-                              Text(
-                                festival.nom,
-                                style:
-                                    theme.textTheme.headlineSmall?.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: -0.4,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              colorScheme.scrim.withValues(alpha: 0.55),
+                              Colors.transparent,
                             ],
+                            begin: Alignment.bottomCenter,
+                            end: Alignment.topCenter,
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      Positioned(
+                        right: -24,
+                        bottom: -24,
+                        child: Icon(
+                          Icons.celebration_rounded,
+                          size: 140,
+                          color: colorScheme.onPrimary.withValues(alpha: 0.12),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Chip(
+                              label: const Text('Festival vedette'),
+                              backgroundColor:
+                                  colorScheme.onPrimary.withValues(alpha: 0.2),
+                              labelStyle: theme.textTheme.labelMedium?.copyWith(
+                                color: colorScheme.onPrimary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              side: BorderSide.none,
+                            ),
+                            const Spacer(),
+                            Text(
+                              festival.nom,
+                              style: theme.textTheme.headlineSmall?.copyWith(
+                                color: colorScheme.onPrimary,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: -0.4,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 Padding(

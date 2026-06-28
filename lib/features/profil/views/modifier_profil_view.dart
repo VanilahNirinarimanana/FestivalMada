@@ -7,6 +7,7 @@ import 'package:festivalmada/shared/widgets/etat_erreur.dart';
 import 'package:festivalmada/features/profil/widgets/photo_profil.dart';
 import 'package:festivalmada/shared/utils/gestion_erreurs.dart';
 import 'package:festivalmada/shared/utils/messages_flottants.dart';
+import 'package:festivalmada/shared/utils/selecteur_image.dart';
 import 'package:festivalmada/shared/widgets/indicateur_chargement.dart';
 
 class ModifierProfilView extends StatefulWidget {
@@ -28,11 +29,11 @@ class _ModifierProfilViewState extends State<ModifierProfilView> {
   late final TextEditingController _controleurNom;
   late final TextEditingController _controleurPrenom;
   late final TextEditingController _controleurEmail;
-  late final TextEditingController _controleurPhoto;
 
   bool _chargement = true;
   bool _enregistrement = false;
   String? _messageErreur;
+  String? _cheminPhoto;
 
   @override
   void initState() {
@@ -41,8 +42,7 @@ class _ModifierProfilViewState extends State<ModifierProfilView> {
     _controleurNom = TextEditingController(text: utilisateur?.nom ?? '');
     _controleurPrenom = TextEditingController(text: utilisateur?.prenom ?? '');
     _controleurEmail = TextEditingController(text: utilisateur?.email ?? '');
-    _controleurPhoto =
-        TextEditingController(text: utilisateur?.photoProfil ?? '');
+    _cheminPhoto = utilisateur?.photoProfil;
     _chargement = false;
   }
 
@@ -51,8 +51,27 @@ class _ModifierProfilViewState extends State<ModifierProfilView> {
     _controleurNom.dispose();
     _controleurPrenom.dispose();
     _controleurEmail.dispose();
-    _controleurPhoto.dispose();
     super.dispose();
+  }
+
+  Future<void> _selectionnerPhoto() async {
+    if (_enregistrement) {
+      return;
+    }
+
+    try {
+      final chemin = await SelecteurImage.selectionnerDepuisGalerie(context);
+      if (chemin != null && mounted) {
+        setState(() => _cheminPhoto = chemin);
+      }
+    } on Object catch (erreur) {
+      if (mounted) {
+        MessagesFlottants.afficherErreur(
+          context,
+          GestionErreurs.messageUtilisateur(erreur),
+        );
+      }
+    }
   }
 
   Future<void> _enregistrer() async {
@@ -84,7 +103,7 @@ class _ModifierProfilViewState extends State<ModifierProfilView> {
       utilisateur = await _controleurProfil.mettreAJourPhotoProfil(
         idUtilisateur: idUtilisateur,
         idUtilisateurCourant: idUtilisateur,
-        photoProfil: _controleurPhoto.text,
+        photoProfil: _cheminPhoto,
       );
 
       widget.etatAuthentification.definirUtilisateurConnecte(utilisateur);
@@ -125,19 +144,31 @@ class _ModifierProfilViewState extends State<ModifierProfilView> {
               : Form(
                   key: _cleFormulaire,
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      8,
+                      16,
+                      32 + MediaQuery.viewInsetsOf(context).bottom,
+                    ),
                     children: [
                       Center(
                         child: PhotoProfil(
                           utilisateur: utilisateur.copyWith(
-                            photoProfil: _controleurPhoto.text.trim().isEmpty
-                                ? null
-                                : _controleurPhoto.text.trim(),
+                            photoProfil: _cheminPhoto,
                           ),
                           rayon: 48,
+                          onAppuyer: _enregistrement ? null : _selectionnerPhoto,
                         ),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 8),
+                      Center(
+                        child: TextButton.icon(
+                          onPressed: _enregistrement ? null : _selectionnerPhoto,
+                          icon: const Icon(Icons.photo_library_outlined),
+                          label: const Text('Choisir une photo'),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
                       TextFormField(
                         controller: _controleurPrenom,
                         textInputAction: TextInputAction.next,
@@ -171,7 +202,7 @@ class _ModifierProfilViewState extends State<ModifierProfilView> {
                       TextFormField(
                         controller: _controleurEmail,
                         keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
+                        textInputAction: TextInputAction.done,
                         decoration: const InputDecoration(
                           labelText: 'Email',
                           prefixIcon: Icon(Icons.email_outlined),
@@ -182,15 +213,6 @@ class _ModifierProfilViewState extends State<ModifierProfilView> {
                           }
                           return null;
                         },
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        controller: _controleurPhoto,
-                        textInputAction: TextInputAction.done,
-                        decoration: const InputDecoration(
-                          labelText: 'URL de la photo (optionnel)',
-                          prefixIcon: Icon(Icons.image_outlined),
-                        ),
                       ),
                       const SizedBox(height: 28),
                       FilledButton(

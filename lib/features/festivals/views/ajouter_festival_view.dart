@@ -114,7 +114,10 @@ class _AjouterFestivalViewState extends State<AjouterFestivalView> {
         return;
       }
 
-      MessagesFlottants.afficherSucces(context, 'Festival créé avec succès.');
+      MessagesFlottants.afficherSucces(
+        context,
+        'Festival créé avec succès. Il est en attente de validation par un administrateur.',
+      );
 
       if (festivalCree.id != null) {
         context.go(ApplicationRoutes.detailFestival(festivalCree.id!));
@@ -161,6 +164,7 @@ class _AjouterFestivalViewState extends State<AjouterFestivalView> {
       chargement: _enregistrement,
       libelleBouton: 'Créer le festival',
       onSoumettre: _creerFestival,
+      onRechargerReferences: _chargerReferences,
     );
   }
 }
