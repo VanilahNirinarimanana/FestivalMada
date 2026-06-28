@@ -61,8 +61,8 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: assets/images/logo_festivalmada.png
-  adaptive_icon_background: "#1B5E20"
   adaptive_icon_foreground: assets/images/logo_festivalmada.png
+  adaptive_icon_background: "#FFF9F2"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
