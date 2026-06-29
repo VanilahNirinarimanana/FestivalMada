@@ -1,0 +1,20 @@
+@startuml sequence_validation_festival
+actor Administrateur
+participant "Vue Validation Festivals" as Vue
+participant "ControleurProfil" as Ctrl
+participant "ServiceProfil" as Svc
+participant "DepotProfil" as Depot
+participant "ServiceNotification" as Notif
+
+Administrateur -> Vue : approuver festival
+Vue -> Ctrl : validerFestival(idFestival)
+Ctrl -> Svc : validerFestival(idFestival)
+Svc -> Svc : verifierAdministrateur()
+Svc -> Depot : mettreAJourStatutFestival(valide)
+Depot --> Svc : ok
+Svc -> Notif : notifierFestivalApprouve()
+Svc --> Ctrl : ok
+Ctrl --> Vue : succes
+Vue --> Administrateur : festival valide
+
+@enduml

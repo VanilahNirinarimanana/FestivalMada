@@ -1,0 +1,21 @@
+@startuml sequence_creation_festival
+actor Organisateur
+participant "Vue Ajouter Festival" as Vue
+participant "ControleurFestival" as Ctrl
+participant "ServiceFestival" as Svc
+participant "DepotFestival" as Depot
+participant "ServiceNotification" as Notif
+
+Organisateur -> Vue : remplir formulaire
+Vue -> Ctrl : ajouter(festival, idUtilisateur)
+Ctrl -> Svc : ajouter(festival, idUtilisateur)
+Svc -> Svc : valider champs et droits
+Svc -> Depot : ajouter(statut=enAttente)
+Depot --> Svc : Festival cree
+Svc -> Notif : notifierFestivalSoumis()
+Svc -> Notif : notifierAdministrateurs()
+Svc --> Ctrl : Festival
+Ctrl --> Vue : succes
+Vue --> Organisateur : statut En attente
+
+@enduml

@@ -1,0 +1,64 @@
+@startuml cas_utilisation_festivalmada
+left to right direction
+
+actor Visiteur as V
+actor Organisateur as O
+actor Administrateur as A
+
+rectangle FestivalMada {
+  usecase UC1 as "Se connecter"
+  usecase UC2 as "S inscrire"
+  usecase UC3 as "Consulter l accueil"
+  usecase UC4 as "Rechercher des festivals"
+  usecase UC5 as "Consulter le catalogue"
+  usecase UC6 as "Voir le detail d un festival"
+  usecase UC7 as "Gerer ses favoris"
+  usecase UC8 as "Consulter les programmes"
+  usecase UC9 as "Modifier son profil"
+  usecase UC10 as "Changer son mot de passe"
+  usecase UC11 as "Consulter ses notifications"
+  usecase UC12 as "Configurer les parametres"
+  usecase UC13 as "Creer un festival"
+  usecase UC14 as "Modifier un festival"
+  usecase UC15 as "Supprimer un festival"
+  usecase UC16 as "Gerer les programmes"
+  usecase UC17 as "Consulter son tableau de bord"
+  usecase UC18 as "Valider un festival"
+  usecase UC19 as "Refuser un festival"
+  usecase UC20 as "Approuver une demande organisateur"
+  usecase UC21 as "Refuser une demande organisateur"
+  usecase UC22 as "Consulter les utilisateurs"
+  usecase UC23 as "Consulter categories et regions"
+  usecase UC24 as "Acceder au tableau de bord admin"
+}
+
+V --> UC1
+V --> UC2
+V --> UC3
+V --> UC4
+V --> UC5
+V --> UC6
+V --> UC7
+V --> UC8
+V --> UC9
+V --> UC10
+V --> UC11
+V --> UC12
+
+O --|> V
+O --> UC13
+O --> UC14
+O --> UC15
+O --> UC16
+O --> UC17
+
+A --|> O
+A --> UC18
+A --> UC19
+A --> UC20
+A --> UC21
+A --> UC22
+A --> UC23
+A --> UC24
+
+@enduml

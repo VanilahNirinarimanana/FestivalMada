@@ -1,0 +1,68 @@
+@startuml classes_festivalmada
+skinparam classAttributeIconSize 0
+
+enum RoleUtilisateur {
+  visiteur
+  organisateur
+  administrateur
+}
+
+enum StatutFestival {
+  enAttente
+  valide
+  refuse
+}
+
+class Utilisateur {
+  +id: int
+  +nom: String
+  +prenom: String
+  +email: String
+  +role: RoleUtilisateur
+}
+
+class Festival {
+  +id: int
+  +nom: String
+  +statut: StatutFestival
+  +idRegion: int
+  +idCategorie: int
+  +idOrganisateur: int
+}
+
+class Programme {
+  +id: int
+  +titre: String
+  +idFestival: int
+}
+
+class Favori {
+  +idUtilisateur: int
+  +idFestival: int
+}
+
+class ControleurFestival {
+  +ajouter()
+  +modifier()
+  +supprimer()
+}
+
+class ServiceFestival {
+  +ajouter()
+  +modifier()
+}
+
+class DepotFestival {
+  +ajouter()
+  +listerCatalogue()
+}
+
+Utilisateur "1" -- "0..*" Festival
+Festival "1" -- "0..*" Programme
+Utilisateur "1" -- "0..*" Favori
+Festival "1" -- "0..*" Favori
+
+ControleurFestival --> ServiceFestival
+ServiceFestival --> DepotFestival
+
+@enduml

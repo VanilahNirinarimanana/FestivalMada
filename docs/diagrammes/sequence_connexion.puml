@@ -1,0 +1,22 @@
+@startuml sequence_connexion
+actor Utilisateur
+participant "Vue Connexion" as Vue
+participant "EtatAuthentification" as Etat
+participant "ControleurAuthentification" as Ctrl
+participant "ServiceAuthentification" as Svc
+participant "DepotAuthentification" as Depot
+participant "ServiceSession" as Session
+
+Utilisateur -> Vue : saisir email et mot de passe
+Vue -> Etat : connexion(email, motDePasse)
+Etat -> Ctrl : connexion(email, motDePasse)
+Ctrl -> Svc : connexion(email, motDePasse)
+Svc -> Depot : connexion(email, motDePasseHashe)
+Depot --> Svc : Utilisateur
+Svc --> Ctrl : Utilisateur
+Ctrl -> Session : sauvegarderSession(userId)
+Ctrl --> Etat : Utilisateur
+Etat --> Vue : utilisateur connecte
+Vue --> Utilisateur : redirection Accueil
+
+@enduml
